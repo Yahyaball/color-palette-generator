@@ -58,7 +58,7 @@
   --shadow-lg: 0 10px 24px -2px var(--color-shadow-lg);
 }
 
-@layer base {
+/* @layer base {
   @media (prefers-color-scheme: dark) {
     :root {
       --color-background: var(--color-neutral-950);
@@ -75,7 +75,7 @@
       --color-shadow-lg: alpha(from var(--color-black) / 50.2%);
     }
   }
-}
+} */
 
 @utility preset-1 {
   @apply font-funnel-sans font-bold text-[clamp(1.75rem,1.0178vw+1.5115rem,2rem)] md:text-[clamp(2rem,1.4881vw+1.2857rem,2.75rem)] leading-[105%] tracking-[-2%];
