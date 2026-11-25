@@ -38,8 +38,43 @@
   --font-funnel-sans: "Funnel Sans", sans-serif;
   --font-funnel-display: "Funnel Display", sans-serif;
   --spacing: 0.5rem;
-  --shadow-md: 0 3px 8px 0 #1b1f241a;
---shadow-lg: 0 10px 24px -2px #1b1f2421;
+  --color-background: var(--color-neutral-50);
+  --color-surface: var(--color-neutral-0);
+  --color-surface-alt: var(--color-neutral-100);
+  --color-text: var(--color-neutral-900);
+  --color-text-muted: var(--color-neutral-600);
+  --color-divider: var(--color-neutral-200);
+  --color-border: var(--color-neutral-500);
+  --color-focus: var(--color-violet-600);
+  --color-pending: var(--color-green-700);
+  --color-on-swatch-light: var(--color-neutral-0);
+  --color-on-swatch-dark: var(--color-neutral-900);
+  --color-on-swatch-light-hover: alpha(from var(--color-neutral-0) / 15%);
+  --color-on-swatch-dark-hover: alpha(from var(--color-neutral-900) / 15%);
+  --color-on-swatch-edge: alpha(from var(--color-neutral-900) / 14%);
+  --color-shadow-md: alpha(from var(--color-neutral-900) / 10.2%);
+  --color-shadow-lg: alpha(from var(--color-neutral-900) / 12.9%);
+  --shadow-md: 0 3px 8px 0 var(--color-shadow-md);
+  --shadow-lg: 0 10px 24px -2px var(--color-shadow-lg);
+}
+
+@layer base {
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-background: var(--color-neutral-950);
+      --color-surface: var(--color-neutral-850);
+      --color-surface-alt: var(--color-neutral-800);
+      --color-text: var(--color-neutral-75);
+      --color-text-muted: var(--color-neutral-400);
+      --color-divider: var(--color-neutral-750);
+      --color-border: var(--color-neutral-550);
+      --color-focus: var(--color-violet-300);
+      --color-pending: var(--color-green-400);
+      --color-on-swatch-edge: alpha(from var(--color-neutral-75) / 18%);
+      --color-shadow-md: alpha(from var(--color-black) / 45.1%);
+      --color-shadow-lg: alpha(from var(--color-black) / 50.2%);
+    }
+  }
 }
 
 @utility preset-1 {

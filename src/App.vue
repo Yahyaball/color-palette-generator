@@ -3,5 +3,5 @@
 </script>
 
 <template>
-  <h1 class="preset-3">AHAHAHAHAH</h1>
+  <h1 class="preset-3 text-on-swatch-light-hover">AHAHAHAHAH</h1>
 </template>
