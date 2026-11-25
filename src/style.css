@@ -1,1 +1,79 @@
 @import "tailwindcss";
+
+@font-face {
+  font-family: Funnel Sans;
+  src: url("./assets/fonts/funnel-sans-variable.woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Funnel Display;
+  src: url("./assets/fonts/funnel-display-variable.woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --color-neutral-0: #ffffff;
+  --color-neutral-50: #f7f8f6;
+  --color-neutral-75: #eef0ee;
+  --color-neutral-100: #ecefec;
+  --color-neutral-200: #dde1dd;
+  --color-neutral-400: #959ca4;
+  --color-neutral-500: #7a828b;
+  --color-neutral-550: #737b85;
+  --color-neutral-600: #545b63;
+  --color-neutral-750: #33373e;
+  --color-neutral-800: #2a2e34;
+  --color-neutral-850: #212429;
+  --color-neutral-900: #1b1f24;
+  --color-neutral-950: #17191c;
+  --color-violet-300: #bb92f0;
+  --color-violet-600: #6a2bc9;
+  --color-green-400: #58b374;
+  --color-green-700: #1e7a3e;
+  --font-funnel-sans: "Funnel Sans", sans-serif;
+  --font-funnel-display: "Funnel Display", sans-serif;
+  --spacing: 0.5rem;
+  --shadow-md: 0 3px 8px 0 #1b1f241a;
+--shadow-lg: 0 10px 24px -2px #1b1f2421;
+}
+
+@utility preset-1 {
+  @apply font-funnel-sans font-bold text-[clamp(1.75rem,1.0178vw+1.5115rem,2rem)] md:text-[clamp(2rem,1.4881vw+1.2857rem,2.75rem)] leading-[105%] tracking-[-2%];
+}
+
+@utility preset-2 {
+  @apply font-funnel-sans font-bold text-[clamp(1.5rem,0.7634vw+1.3211rem,1.6875rem)] md:text-[clamp(1.6875rem,0.7440vw+1.321rem,2rem)] leading-[115%] tracking-[-2%];
+}
+
+@utility preset-3 {
+  @apply font-funnel-display font-semibold text-[clamp(1.5rem,1.018vw+1.2615rem,1.625rem)] md:text-[clamp(1.625rem,0.2977vw+1.4821rem,1.75rem)] leading-[120%] lowercase;
+}
+
+@utility preset-4 {
+  @apply font-funnel-display font-semibold text-[1.75rem]/[100%] tracking-[2%] uppercase;
+}
+
+@utility preset-5 {
+  @apply font-funnel-display font-bold text-[1.375rem]/[100%] tracking-[2%] uppercase;
+}
+
+@utility preset-6 {
+  @apply font-funnel-sans text-[1.1875rem]/[150%];
+}
+
+@utility preset-7 {
+  @apply font-funnel-sans leading-[155%];
+}
+
+@utility preset-8 {
+  @apply font-funnel-sans text-sm/[145%];
+}
+
+@utility preset-9 {
+  @apply font-funnel-sans text-[0.8125rem]/[130%];
+}
