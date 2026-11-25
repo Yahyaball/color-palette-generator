@@ -1,7 +1,9 @@
 <script setup lang="ts">
-
+import Logo from './assets/images/logo.svg'
 </script>
 
 <template>
-  <h1 class="preset-3 text-on-swatch-light-hover">AHAHAHAHAH</h1>
+  <header>
+    <Logo aria-label="Paintbox" />
+  </header>
 </template>
