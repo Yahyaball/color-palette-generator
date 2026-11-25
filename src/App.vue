@@ -3,7 +3,10 @@ import Logo from './assets/images/logo.svg'
 import Undo from './assets/images/icon-undo.svg'
 import Redo from './assets/images/icon-redo.svg'
 import CopyAll from './assets/images/icon-copy-all.svg'
+import Palette from './assets/images/icon-palette.svg'
+import Preview from './assets/images/icon-preview.svg'
 import HeaderButton from './components/controls/HeaderButton.vue';
+import BaseTab from './components/controls/BaseTab.vue';
 </script>
 
 <template>
@@ -12,10 +15,10 @@ import HeaderButton from './components/controls/HeaderButton.vue';
       <Logo aria-label="Paintbox" />
       <div class="flex gap-1">
         <div class="flex gap-0.5">
-          <HeaderButton aria-label="undo">
+          <HeaderButton aria-label="undo" disabled>
             <Undo />
           </HeaderButton>
-          <HeaderButton aria-label="redo">
+          <HeaderButton aria-label="redo" disabled>
             <Redo />
           </HeaderButton>
         </div>
@@ -23,6 +26,20 @@ import HeaderButton from './components/controls/HeaderButton.vue';
           <CopyAll />
         </HeaderButton>
       </div>
+    </div>
+    <div class="flex">
+      <BaseTab class="flex-1" :model-value="true">
+        <template #icon>
+          <Palette />
+        </template>
+        Palette
+      </BaseTab>
+      <BaseTab class="flex-1">
+        <template #icon>
+          <Preview />
+        </template>
+        Preview
+      </BaseTab>
     </div>
   </header>
 </template>
