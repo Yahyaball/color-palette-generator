@@ -1,0 +1,76 @@
+<script setup lang="ts">
+import { tv, type VariantProps } from 'tailwind-variants';
+import Copy from '../../assets/images/icon-copy.svg'
+import Check from '../../assets/images/icon-check.svg'
+import { computed } from 'vue';
+
+const copyHexStyles = tv({
+    slots: {
+        base: 'relative h-5 flex items-center gap-0.5 px-1 cursor-pointer group rounded-full outline-0',
+        text: 'px-0.5',
+        button: 'rounded-full',
+        underline: 'opacity-0 absolute left-0 h-0.25 w-full group-hover:opacity-100',
+        focusRingOuter: 'absolute pointer-events-none top-1/2 left-1/2 -translate-1/2 ring-inset ring-transparent size-[calc(100%+0.875rem)] group-focus-visible:ring-on-swatch-dark ring-7 rounded-full',
+        focusRing: 'absolute pointer-events-none top-1/2 left-1/2 -translate-1/2 ring-inset ring-transparent size-[calc(100%+0.625rem)] group-focus-visible:ring-on-swatch-light ring-3 rounded-full',
+    },
+    variants: {
+        size: {
+            large: {
+                text: 'preset-4',
+                button: 'p-1',
+                underline: 'bottom-0.5'
+            },
+            small: {
+                text: 'preset-5',
+                button: 'p-0.5',
+                underline: 'bottom-0.25'
+            },
+        },
+        ink: {
+            dark: {
+                base: 'text-on-swatch-dark',
+                button: 'group-hover:bg-on-swatch-dark-hover',
+                underline: 'bg-on-swatch-dark',
+            },
+            light: {
+                base: 'text-on-swatch-light',
+                button: 'group-hover:bg-on-swatch-light-hover',
+                underline: 'bg-on-swatch-light',
+            }
+        }
+    }
+})
+
+type CopyHexVariants = VariantProps<typeof copyHexStyles>
+
+const props = withDefaults(
+    defineProps<{
+        ink?: CopyHexVariants['ink']
+        size?: CopyHexVariants['size']
+        copied?: boolean
+    }>(),
+    {
+        ink: 'dark',
+        size: 'large',
+    }
+)
+
+const styles = computed(() => copyHexStyles({ ink: props.ink, size: props.size }))
+</script>
+
+<template>
+    <button type="button" :class="styles.base()" aria-label="#EEE8DF, double tap to copy">
+        <div :class="styles.focusRingOuter()" />
+        <div :class="styles.focusRing()" />
+        <span :class="styles.text()">
+            <span class="relative">
+                #EEE8DF
+                <div :class="styles.underline()" />
+            </span>
+        </span>
+        <div :class="styles.button()">
+            <Check v-if="copied" />
+            <Copy v-else />
+        </div>
+    </button>
+</template>
