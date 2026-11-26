@@ -7,6 +7,7 @@ import Palette from './assets/images/icon-palette.svg'
 import Preview from './assets/images/icon-preview.svg'
 import HeaderButton from './components/controls/HeaderButton.vue';
 import BaseTab from './components/controls/BaseTab.vue';
+import BaseSwatch from './components/swatches/BaseSwatch.vue'
 </script>
 
 <template>
@@ -27,7 +28,7 @@ import BaseTab from './components/controls/BaseTab.vue';
         </HeaderButton>
       </div>
     </div>
-    <div class="flex">
+    <div class="flex gap-1">
       <BaseTab class="flex-1" :model-value="true">
         <template #icon>
           <Palette />
@@ -42,4 +43,7 @@ import BaseTab from './components/controls/BaseTab.vue';
       </BaseTab>
     </div>
   </header>
+  <main>
+    <BaseSwatch />
+  </main>
 </template>
