@@ -104,6 +104,7 @@ const props = withDefaults(
         ink?: LockVariants['ink']
         size?: LockVariants['size']
         locked?: boolean
+        baseClass?: string
     }>(),
     {
         ink: 'dark',
@@ -116,7 +117,8 @@ const styles = computed(() => lockStyles({ ink: props.ink, size: props.size, loc
 </script>
 
 <template>
-    <button type="button" :class="styles.base()" @mouseenter="isHovered = true" @mouseleave="isHovered = false">
+    <button type="button" :class="styles.base({ class: baseClass })" @mouseenter="isHovered = true"
+        @mouseleave="isHovered = false">
         <div :class="styles.focusRingOuter()" />
         <div :class="styles.focusRing()" />
         <div :class="styles.lock()">

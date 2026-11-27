@@ -7,7 +7,7 @@ import { computed } from 'vue';
 const copyHexStyles = tv({
     slots: {
         base: 'relative h-5 flex items-center gap-0.5 px-1 cursor-pointer group rounded-full outline-0',
-        text: 'px-0.5',
+        text: 'px-0.5 uppercase',
         button: 'rounded-full',
         underline: 'opacity-0 absolute left-0 h-0.25 w-full group-hover:opacity-100',
         focusRingOuter: 'absolute pointer-events-none top-1/2 left-1/2 -translate-1/2 ring-inset ring-transparent size-[calc(100%+0.875rem)] group-focus-visible:ring-on-swatch-dark ring-7 rounded-full',
@@ -48,10 +48,13 @@ const props = withDefaults(
         ink?: CopyHexVariants['ink']
         size?: CopyHexVariants['size']
         copied?: boolean
+        color?: string
+        icon?: boolean
     }>(),
     {
         ink: 'dark',
         size: 'large',
+        icon: true
     }
 )
 
@@ -64,11 +67,11 @@ const styles = computed(() => copyHexStyles({ ink: props.ink, size: props.size }
         <div :class="styles.focusRing()" />
         <span :class="styles.text()">
             <span class="relative">
-                #EEE8DF
+                #{{ color }}
                 <div :class="styles.underline()" />
             </span>
         </span>
-        <div :class="styles.button()">
+        <div v-if="icon" :class="styles.button()">
             <Check v-if="copied" />
             <Copy v-else />
         </div>

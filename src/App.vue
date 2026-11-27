@@ -43,7 +43,8 @@ import BaseSwatch from './components/swatches/BaseSwatch.vue'
       </BaseTab>
     </div>
   </header>
-  <main>
-    <BaseSwatch />
+  <main class="flex flex-col">
+    <BaseSwatch color="eee8df" ink="dark" layout="stripCompact" />
+    <BaseSwatch color="b6363f" ink="light" layout="stripCompact" />
   </main>
 </template>
