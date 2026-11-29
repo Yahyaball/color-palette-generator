@@ -110,5 +110,5 @@
 }
 
 @utility preset-9 {
-  @apply font-funnel-sans text-[0.8125rem]/[130%];
+  @apply font-funnel-sans font-bold text-[0.8125rem]/[130%];
 }

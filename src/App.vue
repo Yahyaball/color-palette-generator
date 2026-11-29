@@ -8,43 +8,52 @@ import Preview from './assets/images/icon-preview.svg'
 import HeaderButton from './components/controls/HeaderButton.vue';
 import BaseTab from './components/controls/BaseTab.vue';
 import BaseSwatch from './components/swatches/BaseSwatch.vue'
+import PaletteTypeButton from './components/controls/PaletteTypeButton.vue'
 </script>
 
 <template>
-  <header class="flex flex-col gap-1.5">
-    <div class="flex justify-between">
-      <Logo aria-label="Paintbox" />
-      <div class="flex gap-1">
-        <div class="flex gap-0.5">
-          <HeaderButton aria-label="undo" disabled>
-            <Undo />
-          </HeaderButton>
-          <HeaderButton aria-label="redo" disabled>
-            <Redo />
+  <div class="flex flex-col bg-background px-1.5 pb-1.5 pt-2.5 h-dvh gap-1.5">
+    <header class="flex flex-col gap-1.5">
+      <div class="flex justify-between">
+        <Logo aria-label="Paintbox" />
+        <div class="flex gap-1">
+          <div class="flex gap-0.5">
+            <HeaderButton aria-label="undo" disabled>
+              <Undo />
+            </HeaderButton>
+            <HeaderButton aria-label="redo" disabled>
+              <Redo />
+            </HeaderButton>
+          </div>
+          <HeaderButton aria-label="copy all">
+            <CopyAll />
           </HeaderButton>
         </div>
-        <HeaderButton aria-label="copy all">
-          <CopyAll />
-        </HeaderButton>
       </div>
-    </div>
-    <div class="flex gap-1">
-      <BaseTab class="flex-1" :model-value="true">
-        <template #icon>
-          <Palette />
-        </template>
-        Palette
-      </BaseTab>
-      <BaseTab class="flex-1">
-        <template #icon>
-          <Preview />
-        </template>
-        Preview
-      </BaseTab>
-    </div>
-  </header>
-  <main class="flex flex-col">
-    <BaseSwatch color="eee8df" ink="dark" layout="stripCompact" />
-    <BaseSwatch color="b6363f" ink="light" layout="stripCompact" />
-  </main>
+      <div class="flex gap-1">
+        <BaseTab class="flex-1" :model-value="true">
+          <template #icon>
+            <Palette />
+          </template>
+          Palette
+        </BaseTab>
+        <BaseTab class="flex-1">
+          <template #icon>
+            <Preview />
+          </template>
+          Preview
+        </BaseTab>
+      </div>
+    </header>
+    <main class="flex flex-col gap-1 flex-1">
+      <BaseSwatch color="eee8df" ink="dark" layout="row" base-class="h-full" />
+      <BaseSwatch color="eee8df" ink="dark" layout="row" base-class="h-full" />
+      <BaseSwatch color="eee8df" ink="dark" layout="row" base-class="h-full" />
+      <BaseSwatch color="eee8df" ink="dark" layout="row" base-class="h-full" />
+      <BaseSwatch color="eee8df" ink="dark" layout="row" base-class="h-full" />
+    </main>
+    <footer>
+      <PaletteTypeButton waiting layout="rail" />
+    </footer>
+  </div>
 </template>

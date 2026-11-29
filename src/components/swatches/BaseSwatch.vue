@@ -11,7 +11,7 @@ const baseSwatchStyles = tv({
     variants: {
         layout: {
             column: {
-                base: `w-[16.1875rem] h-[43.9375rem] flex-col justify-end items-start gap-1 py-2 pl-1 pr-2`
+                base: `flex-col justify-end items-start gap-1 py-2 pl-1 pr-2`
             },
             row: {
                 base: 'justify-between flex-row-reverse w-[21.4375rem] h-8 items-center py-1.5 pl-0.5 pr-1.5'
@@ -37,6 +37,7 @@ const props = withDefaults(
         ink?: 'light' | 'dark'
         layout?: BaseSwatchVariants['layout']
         color?: string
+        baseClass?: string
     }>(),
     {
         ink: 'dark',
@@ -48,7 +49,7 @@ const styles = computed(() => baseSwatchStyles({ layout: props.layout }))
 </script>
 
 <template>
-    <div :class="styles.base()" :style="{ backgroundColor: `#${color}` }">
+    <div :class="styles.base({ class: baseClass })" :style="{ backgroundColor: `#${color}` }">
         <BaseLock :class="layout === 'column' ? 'ml-1' : undefined" :ink="ink"
             :size="layout === 'column' ? 'labelled' : layout === 'stripCompact' ? 'compact' : 'icon'"
             :base-class="layout === 'rowCompact' ? 'size-4' : ''" />
