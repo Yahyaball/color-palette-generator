@@ -9,6 +9,7 @@ import HeaderButton from './components/controls/HeaderButton.vue';
 import BaseTab from './components/controls/BaseTab.vue';
 import BaseSwatch from './components/swatches/BaseSwatch.vue'
 import PaletteTypeButton from './components/controls/PaletteTypeButton.vue'
+import BaseGenerate from './components/controls/BaseGenerate.vue'
 </script>
 
 <template>
@@ -46,14 +47,15 @@ import PaletteTypeButton from './components/controls/PaletteTypeButton.vue'
       </div>
     </header>
     <main class="flex flex-col gap-1 flex-1">
-      <BaseSwatch color="eee8df" ink="dark" layout="row" base-class="h-full" />
-      <BaseSwatch color="eee8df" ink="dark" layout="row" base-class="h-full" />
-      <BaseSwatch color="eee8df" ink="dark" layout="row" base-class="h-full" />
-      <BaseSwatch color="eee8df" ink="dark" layout="row" base-class="h-full" />
-      <BaseSwatch color="eee8df" ink="dark" layout="row" base-class="h-full" />
+      <BaseSwatch color="eee8df" ink="dark" layout="row" base-class="size-full" />
+      <BaseSwatch color="eee8df" ink="dark" layout="row" base-class="size-full" />
+      <BaseSwatch color="eee8df" ink="dark" layout="row" base-class="size-full" />
+      <BaseSwatch color="eee8df" ink="dark" layout="row" base-class="size-full" />
+      <BaseSwatch color="eee8df" ink="dark" layout="row" base-class="size-full" />
     </main>
-    <footer>
-      <PaletteTypeButton waiting layout="rail" />
+    <footer class="flex gap-1">
+      <PaletteTypeButton class="flex-3/5" />
+      <BaseGenerate size="medium" class="flex-2/5" />
     </footer>
   </div>
 </template>
