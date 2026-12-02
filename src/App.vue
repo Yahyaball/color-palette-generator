@@ -10,28 +10,37 @@ import BaseTab from './components/controls/BaseTab.vue';
 import BaseSwatch from './components/swatches/BaseSwatch.vue'
 import PaletteTypeButton from './components/controls/PaletteTypeButton.vue'
 import BaseGenerate from './components/controls/BaseGenerate.vue'
-import { useMediaQuery } from '@vueuse/core'
+import { useMediaQuery, useWindowSize } from '@vueuse/core'
 import PaletteButton from './components/controls/PaletteButton.vue'
 import { PALETTE_MODES, type PaletteModeId } from './types/PaletteMode'
 import { ref, computed } from 'vue'
 import PaletteTypeMenu from './components/menus/PaletteTypeMenu.vue'
 
 const isTablet = useMediaQuery('(min-width: 48rem)')
+const isSmallLandscape = useMediaQuery('(min-width: 64rem)')
 const isDesktop = useMediaQuery('(min-width: 80rem)')
 
 const selectedModeId = ref<PaletteModeId>('analogous')
 
 const selectedMode = computed(() => PALETTE_MODES.find(m => m.id === selectedModeId.value) ?? PALETTE_MODES[0])
+
+const { width, height } = useWindowSize()
+
+const isLandscape = computed(() => width.value > height.value)
+
+console.log(!isLandscape.value, isTablet.value)
 </script>
 
 <template>
-  <div class="flex flex-col bg-background px-[clamp(0.75rem,-0.443rem+5.089vw,2rem)] pb-1.5 pt-2.5 h-dvh gap-1.5">
+  <div
+    class="flex flex-col px-[clamp(0.75rem,-0.443rem+5.089vw,2rem)] pb-1.5 pt-2.5 h-dvh gap-1.5 landscape:max-lg:gap-2 landscape:max-lg:px-1.5 landscape:max-lg:pb-1.5 landscape:max-lg:pt-2.5">
     <header class="flex flex-col gap-1.5">
-      <div class="flex justify-between items-center md:justify-start md:gap-3">
-        <div class="md:flex-1">
+      <div
+        class="flex justify-between items-center landscape:max-lg:justify-start md:justify-start landscape:max-lg:gap-1.5 md:gap-3">
+        <div class="md:flex-1 landscape:max-lg:flex-1">
           <Logo aria-label="Paintbox" class="w-15 md:w-auto" />
         </div>
-        <div v-if="isTablet" class="flex gap-1 w-28.25">
+        <div v-if="isTablet || isLandscape" class="flex gap-1 w-28.25">
           <BaseTab class="flex-1" :model-value="true">
             <template #icon>
               <Palette />
@@ -45,7 +54,7 @@ const selectedMode = computed(() => PALETTE_MODES.find(m => m.id === selectedMod
             Preview
           </BaseTab>
         </div>
-        <div class="flex gap-1 md:flex-1 md:justify-end">
+        <div class="flex gap-1 md:flex-1 landscape:max-lg:flex-1 md:justify-end landscape:max-lg:justify-end">
           <div class="flex gap-0.5">
             <HeaderButton aria-label="undo" disabled>
               <template #icon>
@@ -68,7 +77,7 @@ const selectedMode = computed(() => PALETTE_MODES.find(m => m.id === selectedMod
           </HeaderButton>
         </div>
       </div>
-      <div v-if="!isTablet" class="flex gap-1">
+      <div v-if="!isTablet && !isLandscape" class="flex gap-1">
         <BaseTab class="flex-1" :model-value="true">
           <template #icon>
             <Palette />
@@ -83,29 +92,41 @@ const selectedMode = computed(() => PALETTE_MODES.find(m => m.id === selectedMod
         </BaseTab>
       </div>
     </header>
-    <main class="flex flex-col gap-1 flex-1 xl:flex-row w-full">
-      <BaseSwatch color="eee8df" v-for="n in 5" :key="n" ink="dark" :layout="isDesktop ? 'column' : 'row'"
-        base-class="size-full" />
-    </main>
-    <footer v-if="isTablet" class="flex gap-1 flex-col xl:flex-row xl:gap-1.5">
-      <div class="flex gap-0.5 w-full xl:flex-2/5">
-        <PaletteButton v-for="mode in PALETTE_MODES" :key="mode.id" :size="isDesktop ? 'labelled' : 'cell'"
-          :selected="mode.id === selectedModeId" :mode-id="mode.id" class="max-xl:flex-1"
-          @select-palette="selectedModeId = $event" />
-      </div>
-      <div class="flex items-center justify-between gap-1 w-full xl:flex-3/5">
-        <p class="preset-8 text-text-muted flex-4/5 xl:flex-2/3">{{ selectedMode.description }}</p>
-        <BaseGenerate :size="isDesktop ? 'large' : 'medium'" class="flex-1/5 xl:flex-1/3" />
-      </div>
-    </footer>
-    <footer v-else class="flex gap-1">
-      <PaletteTypeButton popovertarget="palette-type-menu" class="flex-3/5 [anchor-name:--menu-trigger]"
-        :mode-id="selectedModeId" />
-      <PaletteTypeMenu id="palette-type-menu"
-        class="absolute inset-auto m-0 [position-anchor:--menu-trigger] bottom-[calc(anchor(top)+0.5rem)] w-[calc(100%-clamp(1.5rem,-0.885rem+10.178vw,4rem))]"
-        :selected="selectedModeId" :model-value="selectedModeId"
-        @select-palette="selectedModeId = $event as PaletteModeId" target="palette-type-menu" />
-      <BaseGenerate size="medium" class="flex-2/5" />
-    </footer>
+    <div class="flex flex-col gap-1.5 landscape:max-lg:gap-2 landscape:max-lg:flex-row items-start h-full">
+      <main class="flex flex-col gap-1 flex-1 xl:flex-row w-full landscape:max-lg:flex-2/3 h-full">
+        <BaseSwatch color="eee8df" v-for="n in 5" :key="n" ink="dark"
+          :layout="isDesktop ? 'column' : isLandscape && !isDesktop ? 'rowCompact' : 'row'" base-class="size-full" />
+      </main>
+      <footer v-if="isSmallLandscape || (isTablet && !isLandscape)"
+        class="flex gap-1 flex-col xl:flex-row xl:gap-1.5 landscape:max-lg:flex-1/3 w-full">
+        <div class="flex gap-0.5 w-full xl:flex-2/5">
+          <PaletteButton v-for="mode in PALETTE_MODES" :key="mode.id" :size="isDesktop ? 'labelled' : 'cell'"
+            :selected="mode.id === selectedModeId" :mode-id="mode.id" class="max-xl:flex-1"
+            @select-palette="selectedModeId = $event" />
+        </div>
+        <div class="flex items-center justify-between gap-1 w-full xl:flex-3/5">
+          <p class="preset-8 text-text-muted flex-4/5 xl:flex-2/3">{{ selectedMode.description }}</p>
+          <BaseGenerate :size="isDesktop ? 'large' : 'medium'" class="flex-1/5 xl:flex-1/3" />
+        </div>
+      </footer>
+      <footer v-else-if="isLandscape" class="flex flex-col gap-1.5 w-22">
+        <PaletteTypeButton popovertarget="palette-type-menu" class="flex-3/5" :mode-id="selectedModeId" layout="rail" />
+        <PaletteTypeMenu id="palette-type-menu"
+          class="fixed inset-auto m-0 left-1 bottom-1 w-[calc(100%-13.125rem)] max-h-[calc(100%-1rem)]"
+          :selected="selectedModeId" :model-value="selectedModeId"
+          @select-palette="selectedModeId = $event as PaletteModeId" target="palette-type-menu" layout="landscape" />
+        <BaseGenerate size="medium" />
+        <p class="preset-8 text-text-muted">{{ selectedMode.description }}</p>
+      </footer>
+      <footer v-else class="flex gap-1 w-full">
+        <PaletteTypeButton popovertarget="palette-type-menu" class="flex-3/5 [anchor-name:--menu-trigger]"
+          :mode-id="selectedModeId" />
+        <PaletteTypeMenu id="palette-type-menu"
+          class="absolute inset-auto m-0 [position-anchor:--menu-trigger] bottom-[calc(anchor(top)+0.5rem)] w-[calc(100%-clamp(1.5rem,-0.885rem+10.178vw,4rem))] left-1/2 -translate-x-1/2"
+          :selected="selectedModeId" :model-value="selectedModeId"
+          @select-palette="selectedModeId = $event as PaletteModeId" target="palette-type-menu" layout="oneColumn" />
+        <BaseGenerate size="medium" class="flex-2/5" />
+      </footer>
+    </div>
   </div>
 </template>

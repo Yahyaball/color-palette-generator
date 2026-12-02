@@ -118,7 +118,8 @@ const styles = computed(() => lockStyles({ ink: props.ink, size: props.size, loc
 
 <template>
     <button type="button" :class="styles.base({ class: baseClass })" @mouseenter="isHovered = true"
-        @mouseleave="isHovered = false">
+        @mouseleave="isHovered = false"
+        :aria-label="locked ? 'locked, double tap to unlock' : 'unlocked, double tap to lock'">
         <div :class="styles.focusRingOuter()" />
         <div :class="styles.focusRing()" />
         <div :class="styles.lock()">

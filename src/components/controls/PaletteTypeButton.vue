@@ -42,7 +42,9 @@ const mode = computed(() => PALETTE_MODES.find(m => m.id === props.modeId) ?? PA
     <button type="button" aria-haspopup="true" :class="styles">
         <div
             class="absolute pointer-events-none top-1/2 left-1/2 -translate-1/2 size-[calc(100%+0.625rem)] ring-3 ring-inset rounded-full ring-transparent group-focus-visible:ring-focus" />
-        <component :is="mode.icon" />
+        <div class="flex items-center justify-center size-3">
+            <component :is="mode.icon" />
+        </div>
         <div class="flex flex-col text-start flex-1">
             <span v-if="waiting" class="preset-9 text-pending">Tap Generate</span>
             <span v-else class="preset-9 text-text-muted">Palette type</span>
