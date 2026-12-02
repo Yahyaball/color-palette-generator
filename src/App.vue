@@ -14,6 +14,7 @@ import { useMediaQuery } from '@vueuse/core'
 import PaletteButton from './components/controls/PaletteButton.vue'
 import { PALETTE_MODES, type PaletteModeId } from './types/PaletteMode'
 import { ref, computed } from 'vue'
+import PaletteTypeMenu from './components/menus/PaletteTypeMenu.vue'
 
 const isTablet = useMediaQuery('(min-width: 48rem)')
 const isDesktop = useMediaQuery('(min-width: 80rem)')
@@ -98,7 +99,12 @@ const selectedMode = computed(() => PALETTE_MODES.find(m => m.id === selectedMod
       </div>
     </footer>
     <footer v-else class="flex gap-1">
-      <PaletteTypeButton class="flex-3/5" />
+      <PaletteTypeButton popovertarget="palette-type-menu" class="flex-3/5 [anchor-name:--menu-trigger]"
+        :mode-id="selectedModeId" />
+      <PaletteTypeMenu id="palette-type-menu"
+        class="absolute inset-auto m-0 [position-anchor:--menu-trigger] bottom-[calc(anchor(top)+0.5rem)] w-[calc(100%-clamp(1.5rem,-0.885rem+10.178vw,4rem))]"
+        :selected="selectedModeId" :model-value="selectedModeId"
+        @select-palette="selectedModeId = $event as PaletteModeId" target="palette-type-menu" />
       <BaseGenerate size="medium" class="flex-2/5" />
     </footer>
   </div>
