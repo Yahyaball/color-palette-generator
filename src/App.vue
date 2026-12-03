@@ -15,7 +15,9 @@ import PaletteButton from './components/controls/PaletteButton.vue'
 import { PALETTE_MODES, type PaletteModeId } from './types/PaletteMode'
 import { ref, computed } from 'vue'
 import PaletteTypeMenu from './components/menus/PaletteTypeMenu.vue'
-import { useColorPalette } from './composables/useColorPalette.ts'
+import { useColorPalette } from './composables/useColorPalette'
+import BaseToast from './components/feedback/BaseToast.vue'
+import useToasterStore from './stores/useToasterStore'
 
 const isTablet = useMediaQuery('(min-width: 48rem)')
 const isSmallLandscape = useMediaQuery('(min-width: 64rem)')
@@ -29,7 +31,7 @@ const { width, height } = useWindowSize()
 
 const isLandscape = computed(() => width.value > height.value)
 
-const { colorPalettesWithInk, generate, toggleLock } = useColorPalette()
+const { colorPalettesWithInk, generate, toggleLock, undo, redo, canUndo, canRedo } = useColorPalette()
 
 const logoStyle = computed(() => ({
   '--swatch-1': '#' + colorPalettesWithInk.value[0].color,
@@ -38,11 +40,23 @@ const logoStyle = computed(() => ({
   '--swatch-4': '#' + colorPalettesWithInk.value[3].color,
   '--swatch-5': '#' + colorPalettesWithInk.value[4].color,
 }))
+
+const toastStore = useToasterStore()
+
+const copyText = async (colorValue: string) => {
+  try {
+    await navigator.clipboard.writeText(`#${colorValue.toUpperCase()}`)
+    toastStore.success({ text: `Copied #${colorValue.toUpperCase()}` })
+  } catch {
+    toastStore.failure({ text: `Couldn't copy #${colorValue.toUpperCase()}. Try again.` })
+  }
+}
 </script>
 
 <template>
+  <BaseToast :width="isDesktop ? 'hug' : 'full'" />
   <div
-    class="flex flex-col px-[clamp(0.75rem,-0.443rem+5.089vw,2rem)] pb-1.5 pt-2.5 h-dvh gap-1.5 landscape:max-lg:gap-2 landscape:max-lg:px-1.5 landscape:max-lg:pb-1.5 landscape:max-lg:pt-2.5">
+    class="flex flex-col px-[clamp(0.75rem,-0.443rem+5.089vw,2rem)] pb-1.5 pt-2.5 h-dvh gap-1.5 landscape:max-lg:gap-2 landscape:max-lg:px-1.5 landscape:max-lg:pb-1.5 xl:gap-3 xl:py-4 xl:px-6 w-full max-w-180">
     <header class="flex flex-col gap-1.5">
       <div
         class="flex justify-between items-center landscape:max-lg:justify-start md:justify-start landscape:max-lg:gap-1.5 md:gap-3">
@@ -65,12 +79,12 @@ const logoStyle = computed(() => ({
         </div>
         <div class="flex gap-1 md:flex-1 landscape:max-lg:flex-1 md:justify-end landscape:max-lg:justify-end">
           <div class="flex gap-0.5">
-            <HeaderButton aria-label="undo" disabled>
+            <HeaderButton aria-label="undo" @click="undo" :disabled="!canUndo">
               <template #icon>
                 <Undo />
               </template>
             </HeaderButton>
-            <HeaderButton aria-label="redo" disabled>
+            <HeaderButton aria-label="redo" @click="redo" :disabled="!canRedo">
               <template #icon>
                 <Redo />
               </template>
@@ -101,11 +115,11 @@ const logoStyle = computed(() => ({
         </BaseTab>
       </div>
     </header>
-    <div class="flex flex-col gap-1.5 landscape:max-lg:gap-2 landscape:max-lg:flex-row items-start h-full">
-      <main class="flex flex-col gap-1 flex-1 xl:flex-row w-full landscape:max-lg:flex-2/3 h-full">
-        <BaseSwatch :color="c.color" v-for="c in colorPalettesWithInk" :key="c.id" :ink="c.ink" :lock="c.lock"
-          :layout="isDesktop ? 'column' : isLandscape && !isDesktop ? 'rowCompact' : 'row'" base-class="size-full"
-          @lock-palette="toggleLock(c.id)" />
+    <div class="flex flex-col gap-1.5 landscape:max-lg:gap-2 landscape:max-lg:flex-row items-start h-full xl:gap-3">
+      <main class="flex flex-col gap-1 flex-1 xl:flex-row w-full landscape:max-lg:flex-2/3 h-full xl:gap-1.5">
+        <BaseSwatch :color="c.color" v-for="c in colorPalettesWithInk" :key="c.id" :ink="c.ink as 'light' | 'dark'"
+          :lock="c.lock" :layout="isDesktop ? 'column' : isLandscape && !isDesktop ? 'rowCompact' : 'row'"
+          base-class="size-full" @lock-palette="toggleLock(c.id)" @copy-palette="copyText(c.color)" />
       </main>
       <footer v-if="isSmallLandscape || (isTablet && !isLandscape)"
         class="flex gap-1 flex-col xl:flex-row xl:gap-1.5 landscape:max-lg:flex-1/3 w-full">

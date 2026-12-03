@@ -2,14 +2,16 @@ import { getContrast, suggestAAColorVariant } from "accessible-colors";
 import { computed, ref } from "vue";
 import type { PaletteModeId } from "../types/PaletteMode";
 import convert from "color-convert";
+import useToasterStore from "../stores/useToasterStore";
+import { useRefHistory } from "@vueuse/core";
 
 export interface Colors {
   id: number;
   color: string;
-  lock?: boolean;
 }
 
 export function useColorPalette() {
+  const toastStore = useToasterStore();
   const bands: {
     [key: number]: { lightness: number[]; saturation: number[] };
   } = {
@@ -21,33 +23,37 @@ export function useColorPalette() {
   };
 
   const colorPalettes = ref<Colors[]>([
-    { id: 1, color: "eee8df", lock: false },
-    { id: 2, color: "d8a38c", lock: false },
-    { id: 3, color: "b6363f", lock: false },
-    { id: 4, color: "87294d", lock: false },
-    { id: 5, color: "551b45", lock: false },
+    { id: 1, color: "eee8df" },
+    { id: 2, color: "d8a38c" },
+    { id: 3, color: "b6363f" },
+    { id: 4, color: "87294d" },
+    { id: 5, color: "551b45" },
   ]);
 
+  const locks = ref<boolean[]>([false, false, false, false, false]);
+
   const colorPalettesWithInk = computed(() =>
-    colorPalettes.value.map((c) => {
+    colorPalettes.value.map((c, i) => {
       const darkRatio = getContrast("#" + c.color, "#1B1F24");
       const lightRatio = getContrast("#" + c.color, "#FFFFFF");
       const inkChoice = (darkRatio ?? 0) > (lightRatio ?? 0) ? "dark" : "light";
       return {
         ...c,
         ink: inkChoice,
+        lock: locks.value[i],
       };
     }),
   );
 
   function toggleLock(id: number) {
     const color = colorPalettes.value.find((c) => c.id === id);
-    if (color) color.lock = !color.lock;
+    if (color) locks.value[id - 1] = !locks.value[id - 1];
   }
 
   function getStartHue(): number {
-    const firstLock = colorPalettes.value.find((c) => Boolean(c.lock));
-    if (firstLock) return convert.hex.hsl(firstLock.color)[0];
+    const firstLock = locks.value.findIndex(Boolean);
+    if (firstLock !== -1)
+      return convert.hex.hsl(colorPalettes.value[firstLock].color)[0];
     return Math.floor(Math.random() * 360);
   }
 
@@ -61,7 +67,7 @@ export function useColorPalette() {
 
   function getHuesForAnalogous(): number[] {
     const baseHue = getStartHue();
-    let lockedIndex = colorPalettes.value.findIndex((c) => Boolean(c.lock));
+    let lockedIndex = locks.value.findIndex(Boolean);
     if (lockedIndex === -1) lockedIndex = 0;
     return Array.from(
       { length: 5 },
@@ -71,7 +77,7 @@ export function useColorPalette() {
 
   function getHuesForComplementary(): number[] {
     const baseHue = getStartHue();
-    let lockedIndex = colorPalettes.value.findIndex((c) => Boolean(c.lock));
+    let lockedIndex = locks.value.findIndex(Boolean);
     if (lockedIndex === -1) lockedIndex = 0;
     const startHue = lockedIndex > 2 ? (baseHue + 180) % 360 : baseHue;
     return Array.from({ length: 5 }, (_, i) =>
@@ -81,7 +87,7 @@ export function useColorPalette() {
 
   function getHuesForTriadic(): number[] {
     const baseHue = getStartHue();
-    let lockedIndex = colorPalettes.value.findIndex((c) => Boolean(c.lock));
+    let lockedIndex = locks.value.findIndex(Boolean);
     if (lockedIndex === -1) lockedIndex = 0;
     return Array.from(
       { length: 5 },
@@ -90,6 +96,12 @@ export function useColorPalette() {
   }
 
   function generate(modeId: PaletteModeId) {
+    if (locks.value.every(Boolean)) {
+      toastStore.failure({
+        text: "All five colours are locked. Unlock one to get new colours.",
+      });
+      return;
+    }
     let hues: number[] = [];
     switch (modeId) {
       case "random":
@@ -122,7 +134,7 @@ export function useColorPalette() {
     });
     colorPalettes.value = hexColors.map((color, i) => {
       const existing = colorPalettes.value[i];
-      return existing.lock ? existing : { id: i + 1, color };
+      return locks.value[i] ? existing : { id: i + 1, color };
     });
     const pairs = [
       [0, 4],
@@ -144,5 +156,20 @@ export function useColorPalette() {
       }
     }
   }
-  return { colorPalettesWithInk, generate, toggleLock };
+
+  const { history, undo, redo, redoStack } = useRefHistory(colorPalettes);
+
+  const canUndo = computed(() => history.value.length > 1);
+  const canRedo = computed(() => redoStack.value.length > 0);
+
+  return {
+    colorPalettesWithInk,
+    generate,
+    toggleLock,
+    history,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+  };
 }

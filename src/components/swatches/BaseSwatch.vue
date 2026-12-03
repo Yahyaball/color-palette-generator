@@ -48,7 +48,7 @@ const props = withDefaults(
 
 const styles = computed(() => baseSwatchStyles({ layout: props.layout }))
 
-const emit = defineEmits(['lockPalette'])
+const emit = defineEmits(['lockPalette', 'copyPalette'])
 </script>
 
 <template>
@@ -57,6 +57,6 @@ const emit = defineEmits(['lockPalette'])
             :size="layout === 'column' ? 'labelled' : layout === 'stripCompact' ? 'compact' : 'icon'"
             :base-class="layout === 'rowCompact' ? 'size-4' : ''" :locked="lock" @click="emit('lockPalette')" />
         <CopyHex v-if="layout !== 'stripIcon' && layout !== 'stripCompact'" :ink="ink" :color="color"
-            :size="layout === 'strip' ? 'small' : 'large'" :icon="layout !== 'strip'" />
+            :size="layout === 'strip' ? 'small' : 'large'" :icon="layout !== 'strip'" @click="emit('copyPalette')" />
     </div>
 </template>
