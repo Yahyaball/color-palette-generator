@@ -38,6 +38,7 @@ const props = withDefaults(
         layout?: BaseSwatchVariants['layout']
         color?: string
         baseClass?: string
+        lock?: boolean
     }>(),
     {
         ink: 'dark',
@@ -46,13 +47,15 @@ const props = withDefaults(
 )
 
 const styles = computed(() => baseSwatchStyles({ layout: props.layout }))
+
+const emit = defineEmits(['lockPalette'])
 </script>
 
 <template>
     <div :class="styles.base({ class: baseClass })" :style="{ backgroundColor: `#${color}` }">
         <BaseLock :class="layout === 'column' ? 'ml-1' : undefined" :ink="ink"
             :size="layout === 'column' ? 'labelled' : layout === 'stripCompact' ? 'compact' : 'icon'"
-            :base-class="layout === 'rowCompact' ? 'size-4' : ''" />
+            :base-class="layout === 'rowCompact' ? 'size-4' : ''" :locked="lock" @click="emit('lockPalette')" />
         <CopyHex v-if="layout !== 'stripIcon' && layout !== 'stripCompact'" :ink="ink" :color="color"
             :size="layout === 'strip' ? 'small' : 'large'" :icon="layout !== 'strip'" />
     </div>

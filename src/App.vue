@@ -15,6 +15,7 @@ import PaletteButton from './components/controls/PaletteButton.vue'
 import { PALETTE_MODES, type PaletteModeId } from './types/PaletteMode'
 import { ref, computed } from 'vue'
 import PaletteTypeMenu from './components/menus/PaletteTypeMenu.vue'
+import { useColorPalette } from './composables/useColorPalette.ts'
 
 const isTablet = useMediaQuery('(min-width: 48rem)')
 const isSmallLandscape = useMediaQuery('(min-width: 64rem)')
@@ -28,7 +29,15 @@ const { width, height } = useWindowSize()
 
 const isLandscape = computed(() => width.value > height.value)
 
-console.log(!isLandscape.value, isTablet.value)
+const { colorPalettesWithInk, generate, toggleLock } = useColorPalette()
+
+const logoStyle = computed(() => ({
+  '--swatch-1': '#' + colorPalettesWithInk.value[0].color,
+  '--swatch-2': '#' + colorPalettesWithInk.value[1].color,
+  '--swatch-3': '#' + colorPalettesWithInk.value[2].color,
+  '--swatch-4': '#' + colorPalettesWithInk.value[3].color,
+  '--swatch-5': '#' + colorPalettesWithInk.value[4].color,
+}))
 </script>
 
 <template>
@@ -38,7 +47,7 @@ console.log(!isLandscape.value, isTablet.value)
       <div
         class="flex justify-between items-center landscape:max-lg:justify-start md:justify-start landscape:max-lg:gap-1.5 md:gap-3">
         <div class="md:flex-1 landscape:max-lg:flex-1">
-          <Logo aria-label="Paintbox" class="w-15 md:w-auto" />
+          <Logo aria-label="Paintbox" class="w-15 md:w-auto" :style="logoStyle" />
         </div>
         <div v-if="isTablet || isLandscape" class="flex gap-1 w-28.25">
           <BaseTab class="flex-1" :model-value="true">
@@ -94,8 +103,9 @@ console.log(!isLandscape.value, isTablet.value)
     </header>
     <div class="flex flex-col gap-1.5 landscape:max-lg:gap-2 landscape:max-lg:flex-row items-start h-full">
       <main class="flex flex-col gap-1 flex-1 xl:flex-row w-full landscape:max-lg:flex-2/3 h-full">
-        <BaseSwatch color="eee8df" v-for="n in 5" :key="n" ink="dark"
-          :layout="isDesktop ? 'column' : isLandscape && !isDesktop ? 'rowCompact' : 'row'" base-class="size-full" />
+        <BaseSwatch :color="c.color" v-for="c in colorPalettesWithInk" :key="c.id" :ink="c.ink" :lock="c.lock"
+          :layout="isDesktop ? 'column' : isLandscape && !isDesktop ? 'rowCompact' : 'row'" base-class="size-full"
+          @lock-palette="toggleLock(c.id)" />
       </main>
       <footer v-if="isSmallLandscape || (isTablet && !isLandscape)"
         class="flex gap-1 flex-col xl:flex-row xl:gap-1.5 landscape:max-lg:flex-1/3 w-full">
@@ -106,7 +116,8 @@ console.log(!isLandscape.value, isTablet.value)
         </div>
         <div class="flex items-center justify-between gap-1 w-full xl:flex-3/5">
           <p class="preset-8 text-text-muted flex-4/5 xl:flex-2/3">{{ selectedMode.description }}</p>
-          <BaseGenerate :size="isDesktop ? 'large' : 'medium'" class="flex-1/5 xl:flex-1/3" />
+          <BaseGenerate :size="isDesktop ? 'large' : 'medium'" class="flex-1/5 xl:flex-1/3"
+            @click="generate(selectedModeId)" />
         </div>
       </footer>
       <footer v-else-if="isLandscape" class="flex flex-col gap-1.5 w-22">
@@ -115,7 +126,7 @@ console.log(!isLandscape.value, isTablet.value)
           class="fixed inset-auto m-0 left-1 bottom-1 w-[calc(100%-13.125rem)] max-h-[calc(100%-1rem)]"
           :selected="selectedModeId" :model-value="selectedModeId"
           @select-palette="selectedModeId = $event as PaletteModeId" target="palette-type-menu" layout="landscape" />
-        <BaseGenerate size="medium" />
+        <BaseGenerate size="medium" @click="generate(selectedModeId)" />
         <p class="preset-8 text-text-muted">{{ selectedMode.description }}</p>
       </footer>
       <footer v-else class="flex gap-1 w-full">
@@ -125,7 +136,7 @@ console.log(!isLandscape.value, isTablet.value)
           class="absolute inset-auto m-0 [position-anchor:--menu-trigger] bottom-[calc(anchor(top)+0.5rem)] w-[calc(100%-clamp(1.5rem,-0.885rem+10.178vw,4rem))] left-1/2 -translate-x-1/2"
           :selected="selectedModeId" :model-value="selectedModeId"
           @select-palette="selectedModeId = $event as PaletteModeId" target="palette-type-menu" layout="oneColumn" />
-        <BaseGenerate size="medium" class="flex-2/5" />
+        <BaseGenerate size="medium" class="flex-2/5" @click="generate(selectedModeId)" />
       </footer>
     </div>
   </div>
