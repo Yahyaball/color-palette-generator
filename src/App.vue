@@ -21,6 +21,7 @@ import useToasterStore from './stores/useToasterStore'
 import CopyPaletteMenu from './components/menus/CopyPaletteMenu.vue'
 import { storeToRefs } from "pinia"
 import type { Ref } from 'vue'
+import SamplePage from './components/sample/SamplePage.vue'
 
 const isTablet = useMediaQuery('(min-width: 48rem)')
 const isSmallLandscape = useMediaQuery('(min-width: 64rem)')
@@ -147,6 +148,11 @@ const isCopyPopoverOpen = ref(false)
 const handleToggle = (e: ToggleEvent) => {
   isCopyPopoverOpen.value = e.newState === 'open'
 }
+
+const pageType = ref<'palette' | 'preview'>('palette')
+const roles = ref(['Page', 'Cards', 'Buttons', 'Footer', 'Text'])
+
+// TODO: Build tablet, desktop, and landscape mobile preview layout
 </script>
 
 <template>
@@ -157,16 +163,18 @@ const handleToggle = (e: ToggleEvent) => {
       <div
         class="flex justify-between items-center landscape:max-lg:justify-start md:justify-start landscape:max-lg:gap-1.5 md:gap-3">
         <div class="md:flex-1 landscape:max-lg:flex-1">
-          <Logo aria-label="Paintbox" class="w-15 md:w-auto" :style="logoStyle" />
+          <h1>
+            <Logo aria-label="Paintbox" class="w-15 md:w-auto" :style="logoStyle" />
+          </h1>
         </div>
         <div v-if="isTablet || isLandscape" class="flex gap-1 w-28.25">
-          <BaseTab class="flex-1" :model-value="true">
+          <BaseTab class="flex-1" :model-value="pageType === 'palette'" @click="pageType = 'palette'">
             <template #icon>
               <Palette />
             </template>
             Palette
           </BaseTab>
-          <BaseTab class="flex-1">
+          <BaseTab class="flex-1" :model-value="pageType === 'preview'" @click="pageType = 'preview'">
             <template #icon>
               <Preview />
             </template>
@@ -201,13 +209,13 @@ const handleToggle = (e: ToggleEvent) => {
         </div>
       </div>
       <div v-if="!isTablet && !isLandscape" class="flex gap-1">
-        <BaseTab class="flex-1" :model-value="true">
+        <BaseTab class="flex-1" :model-value="pageType === 'palette'" @click="pageType = 'palette'">
           <template #icon>
             <Palette />
           </template>
           Palette
         </BaseTab>
-        <BaseTab class="flex-1">
+        <BaseTab class="flex-1" :model-value="pageType === 'preview'" @click="pageType = 'preview'">
           <template #icon>
             <Preview />
           </template>
@@ -215,12 +223,28 @@ const handleToggle = (e: ToggleEvent) => {
         </BaseTab>
       </div>
     </header>
-    <div class="flex flex-col gap-1.5 landscape:max-lg:gap-2 landscape:max-lg:flex-row items-start h-full xl:gap-3">
-      <main class="flex flex-col gap-1 flex-1 xl:flex-row w-full landscape:max-lg:flex-2/3 h-full xl:gap-1.5">
+    <div
+      class="flex flex-col gap-1.5 landscape:max-lg:gap-2 landscape:max-lg:flex-row items-start flex-1 min-h-0 xl:gap-3">
+      <main v-if="pageType === 'palette'"
+        class="flex flex-col gap-1 flex-1 xl:flex-row w-full landscape:max-lg:flex-2/3 xl:gap-1.5">
         <BaseSwatch :color="c.color" v-for="c in colorPalettesWithInk" :key="c.id" :ink="c.ink as 'light' | 'dark'"
           :lock="c.lock" :layout="isDesktop ? 'column' : isLandscape && !isDesktop ? 'rowCompact' : 'row'"
           base-class="size-full" @lock-palette="toggleLock(c.id)" @copy-palette="copyText(c.color, c.id)"
           :copied="isTextCopied[c.id - 1]" />
+      </main>
+      <main v-else class="flex-1 min-h-0 w-full flex flex-col gap-1.5">
+        <ul class="flex gap-1 justify-between">
+          <li v-for="c in colorPalettesWithInk" class="w-full flex flex-col items-center gap-0.5 text-text preset-9">
+            <BaseSwatch :color="c.color" :key="c.id" :ink="c.ink as 'light' | 'dark'" :lock="c.lock"
+              layout="stripCompact" base-class="size-full" @lock-palette="toggleLock(c.id)"
+              @copy-palette="copyText(c.color, c.id)" :copied="isTextCopied[c.id - 1]" class="h-7" />
+            {{ roles[c.id - 1] }}
+          </li>
+        </ul>
+        <div class="relative flex-1 min-h-0">
+          <div class="absolute size-full  rounded-xl ring-2 ring-inset ring-on-swatch-edge pointer-events-none" />
+          <SamplePage class="h-full rounded-xl overflow-y-auto" :style="logoStyle" />
+        </div>
       </main>
       <footer v-if="isSmallLandscape || (isTablet && !isLandscape)"
         class="flex gap-1 flex-col xl:flex-row xl:gap-1.5 landscape:max-lg:flex-1/3 w-full">
