@@ -39,6 +39,7 @@ const props = withDefaults(
         color?: string
         baseClass?: string
         lock?: boolean
+        copied?: boolean
     }>(),
     {
         ink: 'dark',
@@ -57,6 +58,7 @@ const emit = defineEmits(['lockPalette', 'copyPalette'])
             :size="layout === 'column' ? 'labelled' : layout === 'stripCompact' ? 'compact' : 'icon'"
             :base-class="layout === 'rowCompact' ? 'size-4' : ''" :locked="lock" @click="emit('lockPalette')" />
         <CopyHex v-if="layout !== 'stripIcon' && layout !== 'stripCompact'" :ink="ink" :color="color"
-            :size="layout === 'strip' ? 'small' : 'large'" :icon="layout !== 'strip'" @click="emit('copyPalette')" />
+            :size="layout === 'strip' ? 'small' : 'large'" :icon="layout !== 'strip'" @click="emit('copyPalette')"
+            :copied="copied" />
     </div>
 </template>

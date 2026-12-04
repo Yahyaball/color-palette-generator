@@ -17,7 +17,7 @@ const emit = defineEmits<{ (e: 'select-palette', value: string): void }>()
         <ul role="menu" class="flex flex-col gap-0.5">
             <li role="none" v-for="mode in PALETTE_MODES" :key="mode.id">
                 <PaletteButton :mode-id="mode.id" :selected="mode.id === selected"
-                    :size="layout === 'landscape' ? 'row' : 'rowCompact'" class="w-full"
+                    :size="layout === 'landscape' ? 'rowCompact' : 'row'" class="w-full"
                     :class="layout === 'landscape' ? undefined : 'h-11.5'" :value="mode.id"
                     @click="emit('select-palette', mode.id)" :popovertarget="target" popovertargetaction="hide" />
             </li>
