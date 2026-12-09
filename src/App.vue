@@ -164,10 +164,25 @@ const handleToggle = (e: ToggleEvent) => {
 
 const pageType = ref<'palette' | 'preview'>('palette')
 const roles = computed(() => [darkMode.value ? 'Text' : 'Page', 'Cards', 'Buttons', 'Footer', darkMode.value ? 'Page' : 'Text'])
+
+const isWaiting = ref(false)
+
+watch(selectedModeId, (newValue) => {
+  if (newValue) {
+    isWaiting.value = true
+  }
+})
+
+const formattedPaletteText = computed(() => {
+  if (!colorPalettesWithInk.value?.length) return ''
+
+  return colorPalettesWithInk.value.slice(0, 5).map((item, index) => `${pageType.value === 'preview' ? roles.value[index] : `Color ${index + 1}`}: ${item.color}`).join(', ')
+})
 </script>
 
 <template>
   <BaseToast :width="isDesktop ? 'hug' : 'full'" />
+  <p aria-live="polite" class="sr-only">{{ formattedPaletteText }}</p>
   <div
     class="flex flex-col px-[clamp(0.75rem,-0.443rem+5.089vw,2rem)] pb-1.5 pt-2.5 h-dvh gap-[clamp(0.75rem,0.511rem+1.018vw,1rem)] landscape:max-lg:gap-2 landscape:max-lg:px-1.5 landscape:max-lg:pb-1.5 xl:gap-3 xl:py-4 xl:px-6 w-full max-w-180">
     <header class="flex flex-col gap-1.5">
@@ -201,19 +216,22 @@ const roles = computed(() => [darkMode.value ? 'Text' : 'Page', 'Cards', 'Button
           </HeaderButton>
           <div class="flex gap-1 md:flex-1 landscape:max-lg:flex-1 md:justify-end landscape:max-lg:justify-end">
             <div class="flex gap-0.5">
-              <HeaderButton aria-label="undo" @click="undo" :disabled="!canUndo" label="Undo" shortcut="Ctrl+Z">
+              <HeaderButton :aria-label="`${isDesktop ? 'undo, Ctrl+Z' : 'undo'}`" @click="undo" :disabled="!canUndo"
+                label="Undo" shortcut="Ctrl+Z">
                 <template #icon>
                   <Undo />
                 </template>
               </HeaderButton>
-              <HeaderButton aria-label="redo" @click="redo" :disabled="!canRedo" label="Redo" shortcut="Ctrl+Shift+Z">
+              <HeaderButton :aria-label="`${isDesktop ? 'redo, Ctrl+Shift+Z' : 'redo'}`" @click="redo"
+                :disabled="!canRedo" label="Redo" shortcut="Ctrl+Shift+Z">
                 <template #icon>
                   <Redo />
                 </template>
               </HeaderButton>
             </div>
-            <HeaderButton :label="isDesktop ? undefined : 'Copy palette'" popovertarget="copy-palette-menu"
-              class="[anchor-name:--copy-trigger]" :model-value="isCopyPopoverOpen" :show-text="isDesktop">
+            <HeaderButton aria-label="Copy palette" :label="isDesktop ? undefined : 'Copy palette'"
+              popovertarget="copy-palette-menu" class="[anchor-name:--copy-trigger]" :model-value="isCopyPopoverOpen"
+              :show-text="isDesktop">
               <template #icon>
                 <CopyAll />
               </template>Copy palette
@@ -261,7 +279,7 @@ const roles = computed(() => [darkMode.value ? 'Text' : 'Page', 'Cards', 'Button
               @lock-palette="toggleLock(c.id)" @copy-palette="copyText(c.color, c.id)" :copied="isTextCopied[c.id - 1]"
               class="h-7" />
             <span v-if="isTablet && !isDesktop" class="flex gap-0.5"><span class="text-text-muted">{{ roles[c.id - 1]
-                }}</span> #{{
+            }}</span> #{{
                   c.color.toUpperCase()
                 }}</span>
             <span v-else class="xl:text-text-muted">
@@ -282,19 +300,25 @@ const roles = computed(() => [darkMode.value ? 'Text' : 'Page', 'Cards', 'Button
             @select-palette="selectedModeId = $event" />
         </div>
         <div class="flex items-center justify-between gap-1 w-full xl:flex-3/5">
-          <p class="preset-8 text-text-muted flex-4/5 xl:flex-2/3">{{ selectedMode.description }}</p>
+          <p class="preset-8 text-text-muted flex-4/5 xl:flex-2/3 flex flex-col" aria-live="polite"><span
+              v-if="isWaiting" class="font-bold text-pending">Press Generate
+              to
+              use
+              it</span>{{
+                selectedMode.description }}</p>
           <BaseGenerate :size="isDesktop ? 'large' : 'medium'" class="flex-1/5 xl:flex-1/3"
-            @click="generate(selectedModeId)" />
+            @click="generate(selectedModeId); isWaiting = false" />
         </div>
       </footer>
       <footer v-else-if="isLandscape" class="flex flex-col gap-1.5 w-22">
-        <PaletteTypeButton popovertarget="palette-type-menu" class="flex-3/5" :mode-id="selectedModeId" layout="rail" />
+        <PaletteTypeButton popovertarget="palette-type-menu" class="flex-3/5" :mode-id="selectedModeId" layout="rail"
+          :waiting="isWaiting" />
         <PaletteTypeMenu id="palette-type-menu"
           class="fixed inset-auto m-0 left-1 bottom-1 w-[calc(100%-13.125rem)] max-h-[calc(100%-1rem)]"
           :selected="selectedModeId" :model-value="selectedModeId"
           @select-palette="selectedModeId = $event as PaletteModeId" target="palette-type-menu" layout="landscape" />
-        <BaseGenerate size="medium" @click="generate(selectedModeId)" />
-        <p class="preset-8 text-text-muted">{{ selectedMode.description }}</p>
+        <BaseGenerate size="medium" @click="generate(selectedModeId); isWaiting = false" />
+        <p class="preset-8 text-text-muted" aria-live="polite">{{ selectedMode.description }}</p>
         <ul class="flex flex-col gap-1 justify-between xl:gap-1.5">
           <li v-if="pageType === 'preview'" v-for="c in colorPalettesWithInk"
             class="w-full flex items-center gap-0.5 text-text preset-9 xl:items-start justify-between">
@@ -307,12 +331,12 @@ const roles = computed(() => [darkMode.value ? 'Text' : 'Page', 'Cards', 'Button
       </footer>
       <footer v-else class="flex gap-1 w-full">
         <PaletteTypeButton popovertarget="palette-type-menu" class="flex-3/5 [anchor-name:--menu-trigger]"
-          :mode-id="selectedModeId" />
+          :mode-id="selectedModeId" :waiting="isWaiting" />
         <PaletteTypeMenu id="palette-type-menu"
           class="absolute inset-auto m-0 [position-anchor:--menu-trigger] bottom-[calc(anchor(top)+0.5rem)] w-[calc(100%-clamp(1.5rem,-0.885rem+10.178vw,4rem))] left-1/2 -translate-x-1/2"
           :selected="selectedModeId" :model-value="selectedModeId"
           @select-palette="selectedModeId = $event as PaletteModeId" target="palette-type-menu" layout="oneColumn" />
-        <BaseGenerate size="medium" class="flex-2/5" @click="generate(selectedModeId)" />
+        <BaseGenerate size="medium" class="flex-2/5" @click="generate(selectedModeId); isWaiting = false" />
       </footer>
     </div>
   </div>

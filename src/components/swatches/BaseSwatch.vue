@@ -56,7 +56,8 @@ const emit = defineEmits(['lockPalette', 'copyPalette'])
     <div :class="styles.base({ class: baseClass })" :style="{ backgroundColor: `#${color}` }">
         <BaseLock :class="layout === 'column' ? 'ml-1' : undefined" :ink="ink"
             :size="layout === 'column' ? 'labelled' : layout === 'stripCompact' ? 'compact' : 'icon'"
-            :base-class="layout === 'rowCompact' ? 'size-4' : ''" :locked="lock" @click="emit('lockPalette')" />
+            :base-class="layout === 'rowCompact' ? 'size-4' : ''" :locked="lock" @click="emit('lockPalette')"
+            :color="color" />
         <CopyHex v-if="layout !== 'stripIcon' && layout !== 'stripCompact'" :ink="ink" :color="color"
             :size="layout === 'strip' ? 'small' : 'large'" :icon="layout !== 'strip'" @click="emit('copyPalette')"
             :copied="copied" />

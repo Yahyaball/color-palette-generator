@@ -25,7 +25,7 @@ function handleToggle() {
         <slot name="icon"></slot>
         <slot v-if="showText"></slot>
         <BaseTooltip v-if="label || shortcut"
-            :class="`absolute invisible z-50 delay-120 group-hover:group-enabled:visible group-focus-visible:group-enabled:visible ${rightTooltip ? 'left-[calc(100%+0.5rem)]' : 'top-[calc(100%+0.5rem)]'}`"
+            :class="`absolute hidden xl:block invisible z-50 delay-120 group-hover:group-enabled:visible group-focus-visible:group-enabled:visible ${rightTooltip ? 'left-[calc(100%+0.5rem)]' : 'top-[calc(100%+0.5rem)]'}`"
             :label="label" :shortcut="shortcut" />
     </button>
 </template>
