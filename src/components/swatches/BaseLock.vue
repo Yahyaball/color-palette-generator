@@ -10,7 +10,8 @@ const lockStyles = tv({
         base: 'relative cursor-pointer preset-6 font-bold h-5 flex items-center justify-center group outline-0 focus-visible:ring-transparent',
         focusRingOuter: 'absolute pointer-events-none top-1/2 left-1/2 -translate-1/2 ring-inset ring-transparent size-[calc(100%+0.875rem)] group-focus-visible:ring-on-swatch-dark ring-7',
         focusRing: 'absolute pointer-events-none top-1/2 left-1/2 -translate-1/2 ring-inset ring-transparent size-[calc(100%+0.625rem)] group-focus-visible:ring-on-swatch-light ring-3',
-        lock: 'flex items-center justify-center rounded-full'
+        lock: 'flex items-center justify-center rounded-full',
+        lockIcon: 'size-2.5'
     },
     variants: {
         ink: {
@@ -33,10 +34,11 @@ const lockStyles = tv({
                 focusRing: 'rounded-full'
             },
             compact: {
-                base: 'w-8 h-7 rounded-xl',
+                base: 'size-full rounded-xl',
                 focusRingOuter: 'rounded-[1.1875rem]',
                 focusRing: 'rounded-[1.0625rem]',
-                lock: 'size-4'
+                lock: 'size-2.5',
+                lockIcon: 'size-2'
             },
             compactShell: {
                 base: 'w-8 h-7 rounded-xl',
@@ -123,8 +125,8 @@ const styles = computed(() => lockStyles({ ink: props.ink, size: props.size, loc
         <div :class="styles.focusRingOuter()" />
         <div :class="styles.focusRing()" />
         <div :class="styles.lock()">
-            <LockClosed v-if="locked ? !isHovered : isHovered" />
-            <LockOpen v-else />
+            <LockClosed v-if="locked ? !isHovered : isHovered" :class="styles.lockIcon()" />
+            <LockOpen v-else :class="styles.lockIcon()" />
         </div>
         <span v-if="size === 'labelled'">
             {{ locked ? 'Locked' : 'Lock' }}

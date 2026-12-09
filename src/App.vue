@@ -158,7 +158,7 @@ const roles = ref(['Page', 'Cards', 'Buttons', 'Footer', 'Text'])
 <template>
   <BaseToast :width="isDesktop ? 'hug' : 'full'" />
   <div
-    class="flex flex-col px-[clamp(0.75rem,-0.443rem+5.089vw,2rem)] pb-1.5 pt-2.5 h-dvh gap-1.5 landscape:max-lg:gap-2 landscape:max-lg:px-1.5 landscape:max-lg:pb-1.5 xl:gap-3 xl:py-4 xl:px-6 w-full max-w-180">
+    class="flex flex-col px-[clamp(0.75rem,-0.443rem+5.089vw,2rem)] pb-1.5 pt-2.5 h-dvh gap-[clamp(0.75rem,0.511rem+1.018vw,1rem)] landscape:max-lg:gap-2 landscape:max-lg:px-1.5 landscape:max-lg:pb-1.5 xl:gap-3 xl:py-4 xl:px-6 w-full max-w-180">
     <header class="flex flex-col gap-1.5">
       <div
         class="flex justify-between items-center landscape:max-lg:justify-start md:justify-start landscape:max-lg:gap-1.5 md:gap-3">
@@ -226,19 +226,28 @@ const roles = ref(['Page', 'Cards', 'Buttons', 'Footer', 'Text'])
     <div
       class="flex flex-col gap-1.5 landscape:max-lg:gap-2 landscape:max-lg:flex-row items-start flex-1 min-h-0 xl:gap-3">
       <main v-if="pageType === 'palette'"
-        class="flex flex-col gap-1 flex-1 xl:flex-row w-full landscape:max-lg:flex-2/3 xl:gap-1.5">
+        class="flex flex-col gap-[clamp(0.5rem,0.261rem+1.018vw,0.75rem)] flex-1 xl:flex-row w-full landscape:max-lg:flex-2/3 xl:gap-1.5 landscape:max-lg:h-full">
         <BaseSwatch :color="c.color" v-for="c in colorPalettesWithInk" :key="c.id" :ink="c.ink as 'light' | 'dark'"
           :lock="c.lock" :layout="isDesktop ? 'column' : isLandscape && !isDesktop ? 'rowCompact' : 'row'"
           base-class="size-full" @lock-palette="toggleLock(c.id)" @copy-palette="copyText(c.color, c.id)"
           :copied="isTextCopied[c.id - 1]" />
       </main>
-      <main v-else class="flex-1 min-h-0 w-full flex flex-col gap-1.5">
-        <ul class="flex gap-1 justify-between">
-          <li v-for="c in colorPalettesWithInk" class="w-full flex flex-col items-center gap-0.5 text-text preset-9">
+      <main v-else
+        class="flex-1 min-h-0 w-full flex flex-col gap-[clamp(0.75rem,0.511rem+1.018vw,1rem)] landscape:max-lg:h-full">
+        <ul v-if="!isLandscape || isSmallLandscape" class="flex gap-1 justify-between xl:gap-1.5">
+          <li v-for="c in colorPalettesWithInk"
+            class="w-full flex flex-col items-center gap-0.5 text-text preset-9 xl:items-start">
             <BaseSwatch :color="c.color" :key="c.id" :ink="c.ink as 'light' | 'dark'" :lock="c.lock"
-              layout="stripCompact" base-class="size-full" @lock-palette="toggleLock(c.id)"
-              @copy-palette="copyText(c.color, c.id)" :copied="isTextCopied[c.id - 1]" class="h-7" />
-            {{ roles[c.id - 1] }}
+              :layout="isDesktop ? 'strip' : isTablet ? 'stripIcon' : 'stripCompact'" base-class="size-full"
+              @lock-palette="toggleLock(c.id)" @copy-palette="copyText(c.color, c.id)" :copied="isTextCopied[c.id - 1]"
+              class="h-7" />
+            <span v-if="isTablet && !isDesktop" class="flex gap-0.5"><span class="text-text-muted">{{ roles[c.id - 1]
+            }}</span> #{{
+                  c.color.toUpperCase()
+                }}</span>
+            <span v-else class="xl:text-text-muted">
+              {{ roles[c.id - 1] }}
+            </span>
           </li>
         </ul>
         <div class="relative flex-1 min-h-0">
@@ -267,6 +276,15 @@ const roles = ref(['Page', 'Cards', 'Buttons', 'Footer', 'Text'])
           @select-palette="selectedModeId = $event as PaletteModeId" target="palette-type-menu" layout="landscape" />
         <BaseGenerate size="medium" @click="generate(selectedModeId)" />
         <p class="preset-8 text-text-muted">{{ selectedMode.description }}</p>
+        <ul class="flex flex-col gap-1 justify-between xl:gap-1.5">
+          <li v-if="pageType === 'preview'" v-for="c in colorPalettesWithInk"
+            class="w-full flex items-center gap-0.5 text-text preset-9 xl:items-start justify-between">
+            {{ roles[c.id - 1] }}
+            <BaseSwatch :color="c.color" :key="c.id" :ink="c.ink as 'light' | 'dark'" :lock="c.lock"
+              layout="stripCompact" base-class="size-full" @lock-palette="toggleLock(c.id)"
+              @copy-palette="copyText(c.color, c.id)" :copied="isTextCopied[c.id - 1]" class="w-8 h-[1.8375rem]" />
+          </li>
+        </ul>
       </footer>
       <footer v-else class="flex gap-1 w-full">
         <PaletteTypeButton popovertarget="palette-type-menu" class="flex-3/5 [anchor-name:--menu-trigger]"
