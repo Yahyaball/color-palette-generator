@@ -7,7 +7,7 @@ import { tv, type VariantProps } from 'tailwind-variants';
 const isHovered = ref(false)
 const lockStyles = tv({
     slots: {
-        base: 'relative cursor-pointer preset-6 font-bold h-5 flex items-center justify-center group outline-0 focus-visible:ring-transparent',
+        base: 'lock-button relative cursor-pointer preset-6 font-bold h-5 flex items-center justify-center group outline-0 focus-visible:ring-transparent',
         focusRingOuter: 'absolute pointer-events-none top-1/2 left-1/2 -translate-1/2 ring-inset ring-transparent size-[calc(100%+0.875rem)] group-focus-visible:ring-on-swatch-dark ring-7',
         focusRing: 'absolute pointer-events-none top-1/2 left-1/2 -translate-1/2 ring-inset ring-transparent size-[calc(100%+0.625rem)] group-focus-visible:ring-on-swatch-light ring-3',
         lock: 'flex items-center justify-center rounded-full',

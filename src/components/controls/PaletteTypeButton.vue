@@ -5,7 +5,7 @@ import { computed } from 'vue';
 import { PALETTE_MODES, type PaletteModeId } from '../../types/PaletteMode';
 
 const paletteTypeButtonStyles = tv({
-    base: 'relative cursor-pointer flex py-0.5 rounded-full bg-surface-alt items-center hover:bg-divider group outline-0 ring-2 ring-inset ring-transparent',
+    base: 'relative cursor-pointer flex py-0.5 rounded-full bg-surface-alt items-center hover:bg-divider group outline-0 ring-2 ring-inset ring-transparent transition-colors duration-220 ease-in-out',
     variants: {
         open: {
             true: 'ring-text-muted',

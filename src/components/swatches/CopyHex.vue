@@ -2,7 +2,7 @@
 import { tv, type VariantProps } from 'tailwind-variants';
 import Copy from '../../assets/images/icon-copy.svg'
 import Check from '../../assets/images/icon-check.svg'
-import { computed } from 'vue';
+import { computed, Transition } from 'vue';
 
 const copyHexStyles = tv({
     slots: {
@@ -62,14 +62,16 @@ const styles = computed(() => copyHexStyles({ ink: props.ink, size: props.size }
 </script>
 
 <template>
-    <button type="button" :class="styles.base()" aria-label="#EEE8DF, double tap to copy">
+    <button type="button" :class="styles.base()" :aria-label="`#${color}, double tap to copy`">
         <div :class="styles.focusRingOuter()" />
         <div :class="styles.focusRing()" />
         <span :class="styles.text()">
-            <span class="relative">
-                #{{ color }}
-                <div :class="styles.underline()" />
-            </span>
+            <Transition name="hex">
+                <span :key="color" class="relative">
+                    #{{ color }}
+                    <div :class="styles.underline()" />
+                </span>
+            </Transition>
         </span>
         <div v-if="icon" :class="styles.button()">
             <Check v-if="copied" />
@@ -77,3 +79,19 @@ const styles = computed(() => copyHexStyles({ ink: props.ink, size: props.size }
         </div>
     </button>
 </template>
+
+<style scoped>
+.hex-enter-active,
+.hex-leave-active {
+    transition: opacity 0s calc((var(--swatch-delay, 0) + 1) * 90ms);
+}
+
+.hex-enter-from,
+.hex-leave-20 {
+    opacity: 0;
+}
+
+.hex-leave-active {
+    position: absolute;
+}
+</style>

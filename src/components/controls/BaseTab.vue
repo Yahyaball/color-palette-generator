@@ -12,7 +12,7 @@ function handleToggle() {
 
 <template>
     <button type="button"
-        class="relative not-disabled:cursor-pointer h-5 w-fit flex items-center px-1.5 md:px-2 text-text preset-8 font-bold gap-1 rounded-full ring-2 ring-inset group outline-0 justify-center"
+        class="relative not-disabled:cursor-pointer h-5 w-fit flex items-center px-1.5 md:px-2 text-text preset-8 font-bold gap-1 rounded-full ring-2 ring-inset group outline-0 justify-center transition-[background-color,box-shadow] duration-220 ease-in-out"
         :class="modelValue ? 'bg-surface-alt ring-text-muted' : 'ring-transparent hover:ring-divider'"
         @click="handleToggle">
         <div

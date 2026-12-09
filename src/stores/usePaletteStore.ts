@@ -120,6 +120,8 @@ export const usePaletteStore = defineStore("palette", () => {
     );
   }
 
+  const generation = ref(0);
+
   function generate(modeId: PaletteModeId) {
     if (locks.value.every(Boolean)) {
       toastStore.failure({
@@ -128,6 +130,7 @@ export const usePaletteStore = defineStore("palette", () => {
       });
       return;
     }
+    generation.value++;
     let hues: number[] = [];
     switch (modeId) {
       case "random":
@@ -186,6 +189,16 @@ export const usePaletteStore = defineStore("palette", () => {
   const canUndo = computed(() => history.value.length > 1);
   const canRedo = computed(() => redoStack.value.length > 0);
 
+  function undoToggle() {
+    undo();
+    generation.value++;
+  }
+
+  function redoToggle() {
+    redo();
+    generation.value++;
+  }
+
   return {
     colorPalettesWithInk,
     generate,
@@ -195,5 +208,8 @@ export const usePaletteStore = defineStore("palette", () => {
     redo,
     canUndo,
     canRedo,
+    generation,
+    undoToggle,
+    redoToggle,
   };
 });

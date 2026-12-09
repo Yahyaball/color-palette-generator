@@ -52,8 +52,8 @@ const isLandscape = computed(() => width.value > height.value)
 
 const palette = usePaletteStore()
 
-const { colorPalettesWithInk, canUndo, canRedo } = storeToRefs(palette)
-const { generate, toggleLock, undo, redo } = palette
+const { colorPalettesWithInk, canUndo, canRedo, generation } = storeToRefs(palette)
+const { generate, toggleLock, undoToggle, redoToggle } = palette
 
 const logoStyle = computed(() => ({
   '--swatch-1': '#' + colorPalettesWithInk.value[0].color,
@@ -147,12 +147,12 @@ onKeyStroke(['z', 'Z'], (e) => {
     if (e.shiftKey) {
       if (!canRedo) return
       e.preventDefault()
-      redo()
+      redoToggle()
       return
     }
     if (!canUndo) return
     e.preventDefault()
-    undo()
+    undoToggle()
   }
 })
 
@@ -216,13 +216,13 @@ const formattedPaletteText = computed(() => {
           </HeaderButton>
           <div class="flex gap-1 md:flex-1 landscape:max-lg:flex-1 md:justify-end landscape:max-lg:justify-end">
             <div class="flex gap-0.5">
-              <HeaderButton :aria-label="`${isDesktop ? 'undo, Ctrl+Z' : 'undo'}`" @click="undo" :disabled="!canUndo"
-                label="Undo" shortcut="Ctrl+Z">
+              <HeaderButton :aria-label="`${isDesktop ? 'undo, Ctrl+Z' : 'undo'}`" @click="undoToggle"
+                :disabled="!canUndo" label="Undo" shortcut="Ctrl+Z">
                 <template #icon>
                   <Undo />
                 </template>
               </HeaderButton>
-              <HeaderButton :aria-label="`${isDesktop ? 'redo, Ctrl+Shift+Z' : 'redo'}`" @click="redo"
+              <HeaderButton :aria-label="`${isDesktop ? 'redo, Ctrl+Shift+Z' : 'redo'}`" @click="redoToggle"
                 :disabled="!canRedo" label="Redo" shortcut="Ctrl+Shift+Z">
                 <template #icon>
                   <Redo />
@@ -237,8 +237,8 @@ const formattedPaletteText = computed(() => {
               </template>Copy palette
             </HeaderButton>
             <CopyPaletteMenu id="copy-palette-menu" class="absolute inset-auto m-0 top-[calc(anchor(bottom)+0.5rem)]"
-              :class="{ 'left-1/2 -translate-x-1/2 w-[calc(100%-clamp(1.5rem,-0.885rem+10.178vw,4rem))] [position-anchor:--copy-trigger]': !isTablet && !isLandscape, 'w-[calc(100%-13.125rem)] left-1 bottom-1 max-h-[calc(100%-1rem)]': isLandscape && !isSmallLandscape, 'w-43.5 h-[19.9375rem] [position-anchor:--copy-trigger]': isTablet && !isLandscape || isSmallLandscape, 'w-[16.7rem] h-fit [position-anchor:--copy-trigger]': isDesktop }"
-              :layout="isLandscape && !isSmallLandscape ? 'landscape' : isDesktop ? 'menu' : 'sheet'"
+              :class="{ 'left-1/2 -translate-x-1/2 w-[calc(100%-clamp(1.5rem,-0.885rem+10.178vw,4rem))] [position-anchor:--copy-trigger]': !isTablet && !isLandscape, 'w-[calc(100%-13.125rem)] left-1 bottom-1 max-h-[calc(100%-1rem)]': isLandscape && !isSmallLandscape, 'w-43.5 h-[19.9375rem] [position-anchor:--copy-trigger]': isTablet && !isLandscape || isSmallLandscape, 'w-[16.7rem] h-fit [position-anchor:--copy-trigger]': isDesktop, 'w-[calc(100%-4rem)] h-fit': isTablet && pageType === 'preview' && !isDesktop }"
+              :layout="isLandscape && !isSmallLandscape ? 'landscape' : isDesktop || isTablet && pageType === 'preview' ? 'menu' : 'sheet'"
               :css-variables="cssVariables" :hex-codes="hexCodes" @copy-variables="copyVariables" @copy-hex="copyHex"
               @copy-url="copyUrl" @toggle="handleToggle" :hex-copied="hexCopied" :variables-copied="variablesCopied"
               :url-copied="linkCopied" />
@@ -263,23 +263,28 @@ const formattedPaletteText = computed(() => {
     <div
       class="flex flex-col gap-1.5 landscape:max-lg:gap-2 landscape:max-lg:flex-row items-start flex-1 min-h-0 xl:gap-3">
       <main v-if="pageType === 'palette'"
-        class="flex flex-col gap-[clamp(0.5rem,0.261rem+1.018vw,0.75rem)] flex-1 xl:flex-row w-full landscape:max-lg:flex-2/3 xl:gap-1.5 landscape:max-lg:h-full">
-        <BaseSwatch :color="c.color" v-for="c in colorPalettesWithInk" :key="c.id" :ink="c.ink as 'light' | 'dark'"
-          :lock="c.lock" :layout="isDesktop ? 'column' : isLandscape && !isDesktop ? 'rowCompact' : 'row'"
-          base-class="size-full" @lock-palette="toggleLock(c.id)" @copy-palette="copyText(c.color, c.id)"
-          :copied="isTextCopied[c.id - 1]" />
+        class="flex-1 w-full landscape:max-lg:flex-2/3 xl:gap-1.5 landscape:max-lg:h-full">
+        <ul class="flex flex-col gap-[clamp(0.5rem,0.261rem+1.018vw,0.75rem)] h-full xl:flex-row">
+          <li v-for="(c, i) in colorPalettesWithInk" :key="c.id" class="flex-1" :style="{ '--swatch-delay': `${i}` }">
+            <BaseSwatch :color="c.color" :ink="c.ink as 'light' | 'dark'" :lock="c.lock" :generation="generation"
+              :layout="isDesktop ? 'column' : isLandscape && !isDesktop ? 'rowCompact' : 'row'" base-class="size-full"
+              @lock-palette="toggleLock(c.id)" @copy-palette="copyText(c.color, c.id)"
+              :copied="isTextCopied[c.id - 1]" />
+          </li>
+        </ul>
       </main>
       <main v-else
         class="flex-1 min-h-0 w-full flex flex-col gap-[clamp(0.75rem,0.511rem+1.018vw,1rem)] landscape:max-lg:h-full">
         <ul v-if="!isLandscape || isSmallLandscape" class="flex gap-1 justify-between xl:gap-1.5">
-          <li v-for="c in colorPalettesWithInk"
-            class="w-full flex flex-col items-center gap-0.5 text-text preset-9 xl:items-start">
-            <BaseSwatch :color="c.color" :key="c.id" :ink="c.ink as 'light' | 'dark'" :lock="c.lock"
+          <li v-for="(c, i) in colorPalettesWithInk" :key="c.id"
+            class="w-full flex flex-col items-center gap-0.5 text-text preset-9 xl:items-start"
+            :style="{ '--swatch-delay': `${i}` }">
+            <BaseSwatch :color="c.color" :ink="c.ink as 'light' | 'dark'" :lock="c.lock" :generation="generation"
               :layout="isDesktop ? 'strip' : isTablet ? 'stripIcon' : 'stripCompact'" base-class="size-full"
               @lock-palette="toggleLock(c.id)" @copy-palette="copyText(c.color, c.id)" :copied="isTextCopied[c.id - 1]"
               class="h-7" />
             <span v-if="isTablet && !isDesktop" class="flex gap-0.5"><span class="text-text-muted">{{ roles[c.id - 1]
-            }}</span> #{{
+                }}</span> #{{
                   c.color.toUpperCase()
                 }}</span>
             <span v-else class="xl:text-text-muted">
@@ -320,11 +325,12 @@ const formattedPaletteText = computed(() => {
         <BaseGenerate size="medium" @click="generate(selectedModeId); isWaiting = false" />
         <p class="preset-8 text-text-muted" aria-live="polite">{{ selectedMode.description }}</p>
         <ul class="flex flex-col gap-1 justify-between xl:gap-1.5">
-          <li v-if="pageType === 'preview'" v-for="c in colorPalettesWithInk"
-            class="w-full flex items-center gap-0.5 text-text preset-9 xl:items-start justify-between">
+          <li v-if="pageType === 'preview'" v-for="(c, i) in colorPalettesWithInk"
+            class="w-full flex items-center gap-0.5 text-text preset-9 xl:items-start justify-between"
+            :style="{ '--swatch-delay': `${i}` }">
             {{ roles[c.id - 1] }}
             <BaseSwatch :color="c.color" :key="c.id" :ink="c.ink as 'light' | 'dark'" :lock="c.lock"
-              layout="stripCompact" base-class="size-full" @lock-palette="toggleLock(c.id)"
+              :generation="generation" layout="stripCompact" base-class="size-full" @lock-palette="toggleLock(c.id)"
               @copy-palette="copyText(c.color, c.id)" :copied="isTextCopied[c.id - 1]" class="w-8 h-[1.8375rem]" />
           </li>
         </ul>

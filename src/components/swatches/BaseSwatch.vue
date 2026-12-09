@@ -2,11 +2,11 @@
 import { tv, type VariantProps } from 'tailwind-variants';
 import BaseLock from './BaseLock.vue';
 import CopyHex from './CopyHex.vue';
-import { computed } from 'vue';
+import { computed, ref, Transition, watch } from 'vue';
 
 const baseSwatchStyles = tv({
     slots: {
-        base: 'flex rounded-xl ring-inset ring-2 ring-on-swatch-edge'
+        base: 'relative flex rounded-xl ring-inset ring-2 ring-on-swatch-edge **:transition-[color,background-color,box-shadow,opacity] **:duration-220 ease-in-out **:delay-[var(--content-delay,0ms)]'
     },
     variants: {
         layout: {
@@ -40,6 +40,7 @@ const props = withDefaults(
         baseClass?: string
         lock?: boolean
         copied?: boolean
+        generation: number
     }>(),
     {
         ink: 'dark',
@@ -47,19 +48,62 @@ const props = withDefaults(
     }
 )
 
+const OFF = { '--content-delay': '0ms' }
+const ON = { '--content-delay': 'calc((var(--swatch-delay, 0) + 1) * 90ms)' }
+
+const contentStyle = ref(OFF)
+let timer: ReturnType<typeof setTimeout> | undefined
+
+watch(() => props.generation, () => {
+    clearTimeout(timer)
+    contentStyle.value = ON
+    timer = setTimeout(() => { contentStyle.value = OFF }, 700)
+})
+
 const styles = computed(() => baseSwatchStyles({ layout: props.layout }))
 
 const emit = defineEmits(['lockPalette', 'copyPalette'])
 </script>
 
 <template>
-    <div :class="styles.base({ class: baseClass })" :style="{ backgroundColor: `#${color}` }">
+    <div :style="contentStyle" :class="styles.base({ class: baseClass })">
+        <Transition name="bg-wipe">
+            <div :key="color" class="absolute inset-0 rounded-xl -z-1" :style="{ backgroundColor: `#${color}` }"></div>
+        </Transition>
         <BaseLock :class="layout === 'column' ? 'ml-1' : undefined" :ink="ink"
             :size="layout === 'column' ? 'labelled' : layout === 'stripCompact' ? 'compact' : 'icon'"
             :base-class="layout === 'rowCompact' ? 'size-4' : ''" :locked="lock" @click="emit('lockPalette')"
-            :color="color" />
+            :color="color" class="relative" />
         <CopyHex v-if="layout !== 'stripIcon' && layout !== 'stripCompact'" :ink="ink" :color="color"
             :size="layout === 'strip' ? 'small' : 'large'" :icon="layout !== 'strip'" @click="emit('copyPalette')"
-            :copied="copied" />
+            :copied="copied" class="relative" />
     </div>
 </template>
+
+<style scoped>
+.bg-wipe-enter-active,
+.bg-wipe-leave-active {
+    transition: clip-path 380ms cubic-bezier(0.4, 0, 0.2, 1) calc(var(--swatch-delay, 0) * 60ms);
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: opacity 380ms cubic-bezier(0.4, 0, 0.2, 1) calc(var(--swatch-delay, 0) * 60ms);
+    }
+}
+
+.bg-wipe-enter-from {
+    clip-path: inset(0 0 100% 0);
+
+    @media (prefers-reduced-motion: reduce) {
+        opacity: 0;
+    }
+}
+
+.bg-wipe-enter-to,
+.bg-wipe-leave-from {
+    clip-path: inset(0 0 0 0);
+
+    @media (prefers-reduced-motion: reduce) {
+        opacity: 1;
+    }
+}
+</style>

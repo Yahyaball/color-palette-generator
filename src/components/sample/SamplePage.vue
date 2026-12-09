@@ -9,7 +9,7 @@ defineProps<{ dark: boolean }>()
 </script>
 
 <template>
-    <div class="bg-(--swatch-1) text-(--swatch-5) **:transition-colors transition-colors">
+    <div class="bg-(--swatch-1) text-(--swatch-5) **:transition-colors transition-colors duration-380 **:duration-380">
         <div
             class="flex items-center justify-between px-2.5 py-2 md:px-2.5 md:py-4 xl:px-6 xl:py-1.5 landscape:max-lg:px-2.5 landscape:max-lg:py-1">
             <span class="gap-1 flex items-center preset-6 font-bold tracking-[-2%]">
