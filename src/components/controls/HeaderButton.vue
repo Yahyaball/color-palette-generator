@@ -6,6 +6,7 @@ const props = defineProps<{
     showText?: boolean
     label?: string
     shortcut?: string
+    rightTooltip?: boolean
 }>()
 const emit = defineEmits(['update:modelValue'])
 
@@ -16,7 +17,7 @@ function handleToggle() {
 
 <template>
     <button type="button"
-        class="relative h-5 min-w-5 flex items-center justify-center rounded-full not-disabled:hover:bg-surface-alt not-disabled:cursor-pointer group disabled:*:opacity-40 group outline-0 transition-[background-color] duration-220 gap-1 preset-8 font-bold"
+        class="relative h-5 min-w-5 flex items-center justify-center rounded-full not-disabled:hover:bg-surface-alt not-disabled:cursor-pointer group disabled:*:opacity-40 group outline-0 transition-[background-color] duration-220 gap-1 preset-8 font-bold text-text"
         :class="{ 'bg-surface-alt ring-inset ring-2 ring-text-muted': modelValue, 'p-1.5': showText }"
         @click="handleToggle">
         <div
@@ -24,7 +25,7 @@ function handleToggle() {
         <slot name="icon"></slot>
         <slot v-if="showText"></slot>
         <BaseTooltip v-if="label || shortcut"
-            class="absolute invisible top-full z-50 delay-120 group-hover:group-enabled:visible" :label="label"
-            :shortcut="shortcut" />
+            :class="`absolute invisible z-50 delay-120 group-hover:group-enabled:visible group-focus-visible:group-enabled:visible ${rightTooltip ? 'left-[calc(100%+0.5rem)]' : 'top-[calc(100%+0.5rem)]'}`"
+            :label="label" :shortcut="shortcut" />
     </button>
 </template>

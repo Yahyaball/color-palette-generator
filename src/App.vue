@@ -5,6 +5,7 @@ import Redo from './assets/images/icon-redo.svg'
 import CopyAll from './assets/images/icon-copy-all.svg'
 import Palette from './assets/images/icon-palette.svg'
 import Preview from './assets/images/icon-preview.svg'
+import Moon from './assets/images/icon-moon.svg'
 import HeaderButton from './components/controls/HeaderButton.vue';
 import BaseTab from './components/controls/BaseTab.vue';
 import BaseSwatch from './components/swatches/BaseSwatch.vue'
@@ -60,6 +61,18 @@ const logoStyle = computed(() => ({
   '--swatch-3': '#' + colorPalettesWithInk.value[2].color,
   '--swatch-4': '#' + colorPalettesWithInk.value[3].color,
   '--swatch-5': '#' + colorPalettesWithInk.value[4].color,
+}))
+
+const darkMode = ref(false)
+
+const pageStyle = computed(() => ({
+  '--swatch-1': '#' + (darkMode.value ? colorPalettesWithInk.value[4].color : colorPalettesWithInk.value[0].color),
+  '--swatch-2': '#' + colorPalettesWithInk.value[1].color,
+  '--swatch-3': '#' + colorPalettesWithInk.value[2].color,
+  '--swatch-4': '#' + colorPalettesWithInk.value[3].color,
+  '--swatch-5': '#' + (darkMode.value ? colorPalettesWithInk.value[0].color : colorPalettesWithInk.value[4].color),
+  '--swatch-1-no-toggle': '#' + colorPalettesWithInk.value[0].color,
+  '--swatch-5-no-toggle': '#' + colorPalettesWithInk.value[4].color,
 }))
 
 const toastStore = useToasterStore()
@@ -150,9 +163,7 @@ const handleToggle = (e: ToggleEvent) => {
 }
 
 const pageType = ref<'palette' | 'preview'>('palette')
-const roles = ref(['Page', 'Cards', 'Buttons', 'Footer', 'Text'])
-
-// TODO: Build tablet, desktop, and landscape mobile preview layout
+const roles = computed(() => [darkMode.value ? 'Text' : 'Page', 'Cards', 'Buttons', 'Footer', darkMode.value ? 'Page' : 'Text'])
 </script>
 
 <template>
@@ -181,31 +192,39 @@ const roles = ref(['Page', 'Cards', 'Buttons', 'Footer', 'Text'])
             Preview
           </BaseTab>
         </div>
-        <div class="flex gap-1 md:flex-1 landscape:max-lg:flex-1 md:justify-end landscape:max-lg:justify-end">
-          <div class="flex gap-0.5">
-            <HeaderButton aria-label="undo" @click="undo" :disabled="!canUndo" label="Undo" shortcut="Ctrl+Z">
-              <template #icon>
-                <Undo />
-              </template>
-            </HeaderButton>
-            <HeaderButton aria-label="redo" @click="redo" :disabled="!canRedo" label="Redo" shortcut="Ctrl+Shift+Z">
-              <template #icon>
-                <Redo />
-              </template>
-            </HeaderButton>
-          </div>
-          <HeaderButton :label="isDesktop ? undefined : 'Copy palette'" popovertarget="copy-palette-menu"
-            class="[anchor-name:--copy-trigger]" :model-value="isCopyPopoverOpen" :show-text="isDesktop">
+        <div class="flex-1 flex gap-1 justify-end">
+          <HeaderButton v-if="pageType === 'preview'" aria-label="dark preview" label="Dark preview"
+            class="-ml-2 landscape:max-lg:-ml-0.5" right-tooltip @click="darkMode = !darkMode" :model-value="darkMode">
             <template #icon>
-              <CopyAll />
-            </template>Copy palette
+              <Moon />
+            </template>
           </HeaderButton>
-          <CopyPaletteMenu id="copy-palette-menu" class="absolute inset-auto m-0 top-[calc(anchor(bottom)+0.5rem)]"
-            :class="{ 'left-1/2 -translate-x-1/2 w-[calc(100%-clamp(1.5rem,-0.885rem+10.178vw,4rem))] [position-anchor:--copy-trigger]': !isTablet && !isLandscape, 'w-[calc(100%-13.125rem)] left-1 bottom-1 max-h-[calc(100%-1rem)]': isLandscape && !isSmallLandscape, 'w-43.5 h-[19.9375rem] [position-anchor:--copy-trigger]': isTablet && !isLandscape || isSmallLandscape, 'w-[16.7rem] h-fit [position-anchor:--copy-trigger]': isDesktop }"
-            :layout="isLandscape && !isSmallLandscape ? 'landscape' : isDesktop ? 'menu' : 'sheet'"
-            :css-variables="cssVariables" :hex-codes="hexCodes" @copy-variables="copyVariables" @copy-hex="copyHex"
-            @copy-url="copyUrl" @toggle="handleToggle" :hex-copied="hexCopied" :variables-copied="variablesCopied"
-            :url-copied="linkCopied" />
+          <div class="flex gap-1 md:flex-1 landscape:max-lg:flex-1 md:justify-end landscape:max-lg:justify-end">
+            <div class="flex gap-0.5">
+              <HeaderButton aria-label="undo" @click="undo" :disabled="!canUndo" label="Undo" shortcut="Ctrl+Z">
+                <template #icon>
+                  <Undo />
+                </template>
+              </HeaderButton>
+              <HeaderButton aria-label="redo" @click="redo" :disabled="!canRedo" label="Redo" shortcut="Ctrl+Shift+Z">
+                <template #icon>
+                  <Redo />
+                </template>
+              </HeaderButton>
+            </div>
+            <HeaderButton :label="isDesktop ? undefined : 'Copy palette'" popovertarget="copy-palette-menu"
+              class="[anchor-name:--copy-trigger]" :model-value="isCopyPopoverOpen" :show-text="isDesktop">
+              <template #icon>
+                <CopyAll />
+              </template>Copy palette
+            </HeaderButton>
+            <CopyPaletteMenu id="copy-palette-menu" class="absolute inset-auto m-0 top-[calc(anchor(bottom)+0.5rem)]"
+              :class="{ 'left-1/2 -translate-x-1/2 w-[calc(100%-clamp(1.5rem,-0.885rem+10.178vw,4rem))] [position-anchor:--copy-trigger]': !isTablet && !isLandscape, 'w-[calc(100%-13.125rem)] left-1 bottom-1 max-h-[calc(100%-1rem)]': isLandscape && !isSmallLandscape, 'w-43.5 h-[19.9375rem] [position-anchor:--copy-trigger]': isTablet && !isLandscape || isSmallLandscape, 'w-[16.7rem] h-fit [position-anchor:--copy-trigger]': isDesktop }"
+              :layout="isLandscape && !isSmallLandscape ? 'landscape' : isDesktop ? 'menu' : 'sheet'"
+              :css-variables="cssVariables" :hex-codes="hexCodes" @copy-variables="copyVariables" @copy-hex="copyHex"
+              @copy-url="copyUrl" @toggle="handleToggle" :hex-copied="hexCopied" :variables-copied="variablesCopied"
+              :url-copied="linkCopied" />
+          </div>
         </div>
       </div>
       <div v-if="!isTablet && !isLandscape" class="flex gap-1">
@@ -242,7 +261,7 @@ const roles = ref(['Page', 'Cards', 'Buttons', 'Footer', 'Text'])
               @lock-palette="toggleLock(c.id)" @copy-palette="copyText(c.color, c.id)" :copied="isTextCopied[c.id - 1]"
               class="h-7" />
             <span v-if="isTablet && !isDesktop" class="flex gap-0.5"><span class="text-text-muted">{{ roles[c.id - 1]
-            }}</span> #{{
+                }}</span> #{{
                   c.color.toUpperCase()
                 }}</span>
             <span v-else class="xl:text-text-muted">
@@ -252,7 +271,7 @@ const roles = ref(['Page', 'Cards', 'Buttons', 'Footer', 'Text'])
         </ul>
         <div class="relative flex-1 min-h-0">
           <div class="absolute size-full  rounded-xl ring-2 ring-inset ring-on-swatch-edge pointer-events-none" />
-          <SamplePage class="h-full rounded-xl overflow-y-auto" :style="logoStyle" />
+          <SamplePage class="h-full rounded-xl overflow-y-auto" :style="pageStyle" :dark="darkMode" />
         </div>
       </main>
       <footer v-if="isSmallLandscape || (isTablet && !isLandscape)"

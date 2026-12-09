@@ -50,6 +50,6 @@ const mode = computed(() => PALETTE_MODES.find(m => m.id === props.modeId) ?? PA
             <span v-else class="preset-9 text-text-muted">Palette type</span>
             <span class="preset-8 font-bold text-text">{{ mode.name }}</span>
         </div>
-        <ChevronUp />
+        <ChevronUp class="text-text" />
     </button>
 </template>
