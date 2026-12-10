@@ -30,11 +30,11 @@ const toastStore = useToasterStore()
 <template>
     <Teleport to="body">
         <TransitionGroup name="toast" tag="ul"
-            class="toast-track fixed top-0 items-center z-50 w-full flex flex-col gap-1 pt-2.5 xl:pt-14 pointer-events-none">
+            class="toast-track fixed top-0 items-center z-50 w-full flex flex-col gap-1 pt-2.5 xl:pt-14 pointer-events-none"
+            aria-live="polite" aria-atomic="true">
             <li v-for="toast in toastStore.toasts"
-                :class="toastStyles({ width: props.width === 'full' ? 'full' : toast.size })" :key="toast.text"
-                :aria-live="toast.status === 'success' ? 'polite' : 'assertive'" aria-atomic="true">
-                <component :is="toast.status === 'success' ? Check : Alert" />
+                :class="toastStyles({ width: props.width === 'full' ? 'full' : toast.size })" :key="toast.id">
+                <component aria-hidden="true" :is="toast.status === 'success' ? Check : Alert" />
                 {{ toast.text }}
             </li>
         </TransitionGroup>

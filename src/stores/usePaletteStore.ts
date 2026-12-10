@@ -122,6 +122,17 @@ export const usePaletteStore = defineStore("palette", () => {
 
   const generation = ref(0);
 
+  function hasSimilarNeighbors(colors: Colors[]): boolean {
+    for (let i = 0; i < colors.length - 1; i++) {
+      const ratio = getContrast(
+        "#" + colors[i].color,
+        "#" + colors[i + 1].color,
+      );
+      if ((ratio ?? 1) < 1.15) return true;
+    }
+    return false;
+  }
+
   function generate(modeId: PaletteModeId) {
     if (locks.value.every(Boolean)) {
       toastStore.failure({
@@ -130,58 +141,65 @@ export const usePaletteStore = defineStore("palette", () => {
       });
       return;
     }
-    generation.value++;
-    let hues: number[] = [];
-    switch (modeId) {
-      case "random":
-        hues = getHuesForRandom();
-        break;
-      case "monochrome":
-        hues = getHuesForMonochrome();
-        break;
-      case "analogous":
-        hues = getHuesForAnalogous();
-        break;
-      case "complementary":
-        hues = getHuesForComplementary();
-        break;
-      case "triadic":
-        hues = getHuesForTriadic();
-        break;
-    }
-    const hexColors = hues.map((hue, i) => {
-      const band = bands[i + 1];
-      const light =
-        band.lightness[0] +
-        Math.random() * (band.lightness[1] - band.lightness[0]);
-      const sat =
-        band.saturation[0] +
-        Math.random() * (band.saturation[1] - band.saturation[0]);
-      return convert.hsl.hex(hue, sat, light);
-    });
-    colorPalettes.value = hexColors.map((color, i) => {
-      const existing = colorPalettes.value[i];
-      return locks.value[i] ? existing : { id: i + 1, color };
-    });
-    const pairs = [
-      [0, 4],
-      [1, 4],
-      [2, 0],
-      [3, 0],
-    ];
-    for (const pair of pairs) {
-      const changeIdx = pair[0];
-      const keepIdx = pair[1];
-      const changeColor = colorPalettes.value[changeIdx].color;
-      const keepColor = colorPalettes.value[keepIdx].color;
-      const suggestion = suggestAAColorVariant(
-        "#" + changeColor,
-        "#" + keepColor,
-      );
-      if (suggestion !== null) {
-        colorPalettes.value[changeIdx].color = suggestion.slice(1);
+    let attempts = 0;
+    do {
+      generation.value++;
+      let hues: number[] = [];
+      switch (modeId) {
+        case "random":
+          hues = getHuesForRandom();
+          break;
+        case "monochrome":
+          hues = getHuesForMonochrome();
+          break;
+        case "analogous":
+          hues = getHuesForAnalogous();
+          break;
+        case "complementary":
+          hues = getHuesForComplementary();
+          break;
+        case "triadic":
+          hues = getHuesForTriadic();
+          break;
       }
-    }
+      const hexColors = hues.map((hue, i) => {
+        const band = bands[i + 1];
+        const light =
+          band.lightness[0] +
+          Math.random() * (band.lightness[1] - band.lightness[0]);
+        const sat =
+          band.saturation[0] +
+          Math.random() * (band.saturation[1] - band.saturation[0]);
+        return convert.hsl.hex(hue, sat, light).toLowerCase();
+      });
+      colorPalettes.value = hexColors.map((color, i) => {
+        const existing = colorPalettes.value[i];
+        return locks.value[i] ? existing : { id: i + 1, color };
+      });
+      const pairs = [
+        [0, 4],
+        [1, 4],
+        [2, 0],
+        [3, 0],
+      ];
+      for (const pair of pairs) {
+        const changeIdx = pair[0];
+        const keepIdx = pair[1];
+        if (locks.value[changeIdx]) continue;
+        const changeColor = colorPalettes.value[changeIdx].color;
+        const keepColor = colorPalettes.value[keepIdx].color;
+        const suggestion = suggestAAColorVariant(
+          "#" + changeColor,
+          "#" + keepColor,
+        );
+        if (suggestion !== null) {
+          colorPalettes.value[changeIdx].color = suggestion
+            .slice(1)
+            .toLowerCase();
+        }
+      }
+      attempts++;
+    } while (hasSimilarNeighbors(colorPalettes.value) && attempts < 50);
   }
 
   const { history, undo, redo, redoStack } = useRefHistory(colorPalettes);

@@ -122,12 +122,12 @@ const styles = computed(() => lockStyles({ ink: props.ink, size: props.size, loc
 <template>
     <button type="button" :class="styles.base({ class: baseClass })" @mouseenter="isHovered = true"
         @mouseleave="isHovered = false"
-        :aria-label="locked ? `#${color} locked, double tap to unlock` : `#${color} unlocked, double tap to lock`">
+        :aria-label="locked ? `hashtag ${color?.split('').join(' ')} locked, double tap to unlock` : `hashtag ${color?.split('').join(' ')} unlocked, double tap to lock`">
         <div :class="styles.focusRingOuter()" />
         <div :class="styles.focusRing()" />
         <div :class="styles.lock()">
-            <LockClosed v-if="locked ? !isHovered : isHovered" :class="styles.lockIcon()" />
-            <LockOpen v-else :class="styles.lockIcon()" />
+            <LockClosed aria-hidden="true" v-if="locked ? !isHovered : isHovered" :class="styles.lockIcon()" />
+            <LockOpen aria-hidden="true" v-else :class="styles.lockIcon()" />
         </div>
         <span v-if="size === 'labelled'">
             {{ locked ? 'Locked' : 'Lock' }}

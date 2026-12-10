@@ -34,28 +34,28 @@ const emit = defineEmits(['copyVariables', 'copyHex', 'copyUrl'])
 </script>
 
 <template>
-    <dialog popover :class="styles">
+    <div popover aria-label="Copy palette" :class="styles">
         <div class="size-full flex flex-col justify-center-safe">
             <span class="pt-1 pb-0.5 px-1.5 text-text-muted preset-9">
                 Copy all five colours as
             </span>
-            <ul role="menu">
-                <li role="none">
+            <ul>
+                <li>
                     <CopyOption format="CSS variables" :preview="cssVariables?.split('\n').slice(0, 1).join()"
                         :class="`${layout === 'menu' ? 'p-1.5 max-h-10' : 'px-1.5 py-1 h-10'}`"
                         @click="emit('copyVariables')" :copied="variablesCopied" />
                 </li>
-                <li role="none">
+                <li>
                     <CopyOption format="Hex codes" :preview="hexCodes"
                         :class="`${layout === 'menu' ? 'p-1.5 max-h-10' : 'px-1.5 py-1 h-10'}`" @click="emit('copyHex')"
                         :copied="hexCopied" />
                 </li>
-                <li role="none">
+                <li>
                     <CopyOption format="A link to this palette" preview="Opens these exact colours"
                         :class="`${layout === 'menu' ? 'p-1.5 max-h-10' : 'px-1.5 py-1 h-10'}`" @click="emit('copyUrl')"
                         :copied="urlCopied" />
                 </li>
             </ul>
         </div>
-    </dialog>
+    </div>
 </template>

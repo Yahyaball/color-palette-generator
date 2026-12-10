@@ -23,12 +23,20 @@ import CopyPaletteMenu from './components/menus/CopyPaletteMenu.vue'
 import { storeToRefs } from "pinia"
 import type { Ref } from 'vue'
 import SamplePage from './components/sample/SamplePage.vue'
+import { assignJobs, inkFor } from './utils/previewJobs'
+import { nextTick } from 'vue'
 
 const isTablet = useMediaQuery('(min-width: 48rem)')
 const isSmallLandscape = useMediaQuery('(min-width: 64rem)')
 const isDesktop = useMediaQuery('(min-width: 80rem)')
-
+const isTypeMenuOpen = ref(false)
 const params = useUrlSearchParams('history')
+
+const handleTypeToggle = async (e: ToggleEvent) => {
+  isTypeMenuOpen.value = e.newState === 'open';
+  await nextTick()
+  if (isTypeMenuOpen.value === false) paletteButtonRef.value?.focus({ preventScroll: true })
+}
 
 function getInitialMode(): PaletteModeId {
   const raw = params.mode
@@ -65,15 +73,44 @@ const logoStyle = computed(() => ({
 
 const darkMode = ref(false)
 
-const pageStyle = computed(() => ({
-  '--swatch-1': '#' + (darkMode.value ? colorPalettesWithInk.value[4].color : colorPalettesWithInk.value[0].color),
-  '--swatch-2': '#' + colorPalettesWithInk.value[1].color,
-  '--swatch-3': '#' + colorPalettesWithInk.value[2].color,
-  '--swatch-4': '#' + colorPalettesWithInk.value[3].color,
-  '--swatch-5': '#' + (darkMode.value ? colorPalettesWithInk.value[0].color : colorPalettesWithInk.value[4].color),
-  '--swatch-1-no-toggle': '#' + colorPalettesWithInk.value[0].color,
-  '--swatch-5-no-toggle': '#' + colorPalettesWithInk.value[4].color,
-}))
+const colors = computed(() => colorPalettesWithInk.value.map((c) => c.color))
+const jobs = computed(() => assignJobs(colors.value, darkMode.value))
+const lightJobs = computed(() => assignJobs(colors.value, false))
+const colorAtJob = (jobOf: number[], job: number, cs: string[]) => cs[jobOf.indexOf(job)]
+
+const pageStyle = computed(() => {
+  const c = colors.value
+  const j = jobs.value.jobOf
+  const page = colorAtJob(j, 0, c)
+  const cards = colorAtJob(j, 1, c)
+  const buttons = colorAtJob(j, 2, c)
+  const footer = colorAtJob(j, 3, c)
+  const text = colorAtJob(j, 4, c)
+
+  const lj = lightJobs.value.jobOf
+  const lightPage = colorAtJob(lj, 0, c)
+  const noToggleTwo = colors.value[1]
+  const noToggleThree = colors.value[2]
+  const noToggleFour = colors.value[3]
+  const lightText = colorAtJob(lj, 4, c)
+
+  return {
+    '--swatch-1': '#' + page,
+    '--swatch-2': '#' + cards,
+    '--swatch-3': '#' + buttons,
+    '--swatch-4': '#' + footer,
+    '--swatch-5': '#' + text,
+    '--swatch-1-no-toggle': '#' + lightPage,
+    '--swatch-2-no-toggle': '#' + noToggleTwo,
+    '--swatch-3-no-toggle': '#' + noToggleThree,
+    '--swatch-4-no-toggle': '#' + noToggleFour,
+    '--swatch-5-no-toggle': '#' + lightText,
+    '--ink-page': '#' + inkFor(page, page, text),
+    '--ink-cards': '#' + inkFor(cards, page, text),
+    '--ink-buttons': '#' + inkFor(buttons, page, text),
+    '--ink-footer': '#' + inkFor(footer, page, text),
+  }
+})
 
 const toastStore = useToasterStore()
 
@@ -81,6 +118,7 @@ const isTextCopied = ref([false, false, false, false, false])
 const variablesCopied = ref(false)
 const hexCopied = ref(false)
 const linkCopied = ref(false)
+const paletteButtonRef = ref<HTMLButtonElement | null>(null)
 
 const copyText = async (colorValue: string, id: number) => {
   try {
@@ -98,7 +136,8 @@ const copyText = async (colorValue: string, id: number) => {
 const cssVariables = computed(() => colorPalettesWithInk.value.map((c, i) => `--color-${i + 1}: #${c.color.toUpperCase()};`).join('\n'))
 
 const closePopover = (targetRef: Ref<boolean>) => setTimeout(() => {
-  document.getElementById('copy-palette-menu')?.hidePopover()
+  const el = document.getElementById('copy-palette-menu')
+  if (el?.matches(':popover-open')) el.hidePopover()
   targetRef.value = false
 }, 600)
 
@@ -138,19 +177,22 @@ const copyUrl = async () => {
 }
 
 onKeyStroke(' ', (e) => {
+  const target = e.target as HTMLElement | null
+  if (target?.closest('button, a, input, select, textarea, [contenteditable]')) return
   e.preventDefault()
   generate(selectedModeId.value)
+  isWaiting.value = false
 })
 
 onKeyStroke(['z', 'Z'], (e) => {
-  if (e.ctrlKey) {
+  if (e.ctrlKey || e.metaKey) {
     if (e.shiftKey) {
-      if (!canRedo) return
+      if (!canRedo.value) return
       e.preventDefault()
       redoToggle()
       return
     }
-    if (!canUndo) return
+    if (!canUndo.value) return
     e.preventDefault()
     undoToggle()
   }
@@ -163,7 +205,7 @@ const handleToggle = (e: ToggleEvent) => {
 }
 
 const pageType = ref<'palette' | 'preview'>('palette')
-const roles = computed(() => [darkMode.value ? 'Text' : 'Page', 'Cards', 'Buttons', 'Footer', darkMode.value ? 'Page' : 'Text'])
+const roles = computed(() => jobs.value.roles)
 
 const isWaiting = ref(false)
 
@@ -176,7 +218,7 @@ watch(selectedModeId, (newValue) => {
 const formattedPaletteText = computed(() => {
   if (!colorPalettesWithInk.value?.length) return ''
 
-  return colorPalettesWithInk.value.slice(0, 5).map((item, index) => `${pageType.value === 'preview' ? roles.value[index] : `Color ${index + 1}`}: ${item.color}`).join(', ')
+  return colorPalettesWithInk.value.slice(0, 5).map((item, index) => `${pageType.value === 'preview' ? roles.value[index] : `Color ${index + 1}`}: hashtag ${item.color.split('').join(' ')}`).join(', ')
 })
 </script>
 
@@ -190,28 +232,29 @@ const formattedPaletteText = computed(() => {
         class="flex justify-between items-center landscape:max-lg:justify-start md:justify-start landscape:max-lg:gap-1.5 md:gap-3">
         <div class="md:flex-1 landscape:max-lg:flex-1">
           <h1>
-            <Logo aria-label="Paintbox" class="w-15 md:w-auto" :style="logoStyle" />
+            <Logo role="img" aria-label="Paintbox" class="w-15 md:w-auto" :style="logoStyle" />
           </h1>
         </div>
         <div v-if="isTablet || isLandscape" class="flex gap-1 w-28.25">
           <BaseTab class="flex-1" :model-value="pageType === 'palette'" @click="pageType = 'palette'">
             <template #icon>
-              <Palette />
+              <Palette aria-hidden="true" />
             </template>
             Palette
           </BaseTab>
           <BaseTab class="flex-1" :model-value="pageType === 'preview'" @click="pageType = 'preview'">
             <template #icon>
-              <Preview />
+              <Preview aria-hidden="true" />
             </template>
             Preview
           </BaseTab>
         </div>
         <div class="flex-1 flex gap-1 justify-end">
           <HeaderButton v-if="pageType === 'preview'" aria-label="dark preview" label="Dark preview"
-            class="-ml-2 landscape:max-lg:-ml-0.5" right-tooltip @click="darkMode = !darkMode" :model-value="darkMode">
+            class="-ml-2 landscape:max-lg:-ml-0.5" right-tooltip @click="darkMode = !darkMode" :model-value="darkMode"
+            :aria-pressed="darkMode">
             <template #icon>
-              <Moon />
+              <Moon aria-hidden="true" />
             </template>
           </HeaderButton>
           <div class="flex gap-1 md:flex-1 landscape:max-lg:flex-1 md:justify-end landscape:max-lg:justify-end">
@@ -219,21 +262,21 @@ const formattedPaletteText = computed(() => {
               <HeaderButton :aria-label="`${isDesktop ? 'undo, Ctrl+Z' : 'undo'}`" @click="undoToggle"
                 :disabled="!canUndo" label="Undo" shortcut="Ctrl+Z">
                 <template #icon>
-                  <Undo />
+                  <Undo aria-hidden="true" />
                 </template>
               </HeaderButton>
               <HeaderButton :aria-label="`${isDesktop ? 'redo, Ctrl+Shift+Z' : 'redo'}`" @click="redoToggle"
                 :disabled="!canRedo" label="Redo" shortcut="Ctrl+Shift+Z">
                 <template #icon>
-                  <Redo />
+                  <Redo aria-hidden="true" />
                 </template>
               </HeaderButton>
             </div>
             <HeaderButton aria-label="Copy palette" :label="isDesktop ? undefined : 'Copy palette'"
               popovertarget="copy-palette-menu" class="[anchor-name:--copy-trigger]" :model-value="isCopyPopoverOpen"
-              :show-text="isDesktop">
+              :show-text="isDesktop" :aria-expanded="isCopyPopoverOpen">
               <template #icon>
-                <CopyAll />
+                <CopyAll aria-hidden="true" />
               </template>Copy palette
             </HeaderButton>
             <CopyPaletteMenu id="copy-palette-menu" class="absolute inset-auto m-0 top-[calc(anchor(bottom)+0.5rem)]"
@@ -248,13 +291,13 @@ const formattedPaletteText = computed(() => {
       <div v-if="!isTablet && !isLandscape" class="flex gap-1">
         <BaseTab class="flex-1" :model-value="pageType === 'palette'" @click="pageType = 'palette'">
           <template #icon>
-            <Palette />
+            <Palette aria-hidden="true" />
           </template>
           Palette
         </BaseTab>
         <BaseTab class="flex-1" :model-value="pageType === 'preview'" @click="pageType = 'preview'">
           <template #icon>
-            <Preview />
+            <Preview aria-hidden="true" />
           </template>
           Preview
         </BaseTab>
@@ -293,8 +336,10 @@ const formattedPaletteText = computed(() => {
           </li>
         </ul>
         <div class="relative flex-1 min-h-0">
-          <div class="absolute size-full  rounded-xl ring-2 ring-inset ring-on-swatch-edge pointer-events-none" />
-          <SamplePage class="h-full rounded-xl overflow-y-auto" :style="pageStyle" :dark="darkMode" />
+          <div class="absolute size-full rounded-xl ring-2 ring-inset ring-on-swatch-edge pointer-events-none"
+            aria-hidden="true" />
+          <SamplePage aria-label="Sample page preview" tabindex="0" class="h-full rounded-xl overflow-y-auto"
+            :style="pageStyle" :dark="darkMode" />
         </div>
       </main>
       <footer v-if="isSmallLandscape || (isTablet && !isLandscape)"
@@ -316,12 +361,14 @@ const formattedPaletteText = computed(() => {
         </div>
       </footer>
       <footer v-else-if="isLandscape" class="flex flex-col gap-1.5 w-22">
-        <PaletteTypeButton popovertarget="palette-type-menu" class="flex-3/5" :mode-id="selectedModeId" layout="rail"
-          :waiting="isWaiting" />
+        <PaletteTypeButton ref="paletteButtonRef" popovertarget="palette-type-menu" class="flex-3/5"
+          :mode-id="selectedModeId" layout="rail" :waiting="isWaiting" :open="isTypeMenuOpen"
+          :aria-expanded="isTypeMenuOpen" />
         <PaletteTypeMenu id="palette-type-menu"
           class="fixed inset-auto m-0 left-1 bottom-1 w-[calc(100%-13.125rem)] max-h-[calc(100%-1rem)]"
           :selected="selectedModeId" :model-value="selectedModeId"
-          @select-palette="selectedModeId = $event as PaletteModeId" target="palette-type-menu" layout="landscape" />
+          @select-palette="selectedModeId = $event as PaletteModeId" target="palette-type-menu" layout="landscape"
+          @toggle="handleTypeToggle" />
         <BaseGenerate size="medium" @click="generate(selectedModeId); isWaiting = false" />
         <p class="preset-8 text-text-muted" aria-live="polite">{{ selectedMode.description }}</p>
         <ul class="flex flex-col gap-1 justify-between xl:gap-1.5">
@@ -336,12 +383,14 @@ const formattedPaletteText = computed(() => {
         </ul>
       </footer>
       <footer v-else class="flex gap-1 w-full">
-        <PaletteTypeButton popovertarget="palette-type-menu" class="flex-3/5 [anchor-name:--menu-trigger]"
-          :mode-id="selectedModeId" :waiting="isWaiting" />
+        <PaletteTypeButton ref="paletteButtonRef" popovertarget="palette-type-menu"
+          class="flex-3/5 [anchor-name:--menu-trigger]" :mode-id="selectedModeId" :waiting="isWaiting"
+          :open="isTypeMenuOpen" :aria-expanded="isTypeMenuOpen" />
         <PaletteTypeMenu id="palette-type-menu"
           class="absolute inset-auto m-0 [position-anchor:--menu-trigger] bottom-[calc(anchor(top)+0.5rem)] w-[calc(100%-clamp(1.5rem,-0.885rem+10.178vw,4rem))] left-1/2 -translate-x-1/2"
           :selected="selectedModeId" :model-value="selectedModeId"
-          @select-palette="selectedModeId = $event as PaletteModeId" target="palette-type-menu" layout="oneColumn" />
+          @select-palette="selectedModeId = $event as PaletteModeId" target="palette-type-menu" layout="oneColumn"
+          @toggle="handleTypeToggle" />
         <BaseGenerate size="medium" class="flex-2/5" @click="generate(selectedModeId); isWaiting = false" />
       </footer>
     </div>

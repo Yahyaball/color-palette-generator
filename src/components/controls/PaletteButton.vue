@@ -50,7 +50,8 @@ function handleClick(paletteId: string | undefined) {
         <div class="flex flex-col w-full">
             <span class="font-bold flex items-center"
                 :class="size === 'row' || size === 'rowCompact' ? 'justify-between' : 'justify-center'">{{ mode.name }}
-                <Check v-if="(size === 'row' || size === 'rowCompact') && selected" class="text-text" />
+                <Check aria-hidden="true" v-if="(size === 'row' || size === 'rowCompact') && selected"
+                    class="text-text" />
             </span>
             <span v-if="size === 'row' || size === 'rowCompact'" class="preset-8 text-text-muted text-start">{{
                 mode.description }}</span>

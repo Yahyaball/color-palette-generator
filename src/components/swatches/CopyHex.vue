@@ -62,7 +62,8 @@ const styles = computed(() => copyHexStyles({ ink: props.ink, size: props.size }
 </script>
 
 <template>
-    <button type="button" :class="styles.base()" :aria-label="`#${color}, double tap to copy`">
+    <button type="button" :class="styles.base()"
+        :aria-label="`hashtag ${color?.split('').join(' ')}, double tap to copy`">
         <div :class="styles.focusRingOuter()" />
         <div :class="styles.focusRing()" />
         <span :class="styles.text()">
@@ -74,8 +75,8 @@ const styles = computed(() => copyHexStyles({ ink: props.ink, size: props.size }
             </Transition>
         </span>
         <div v-if="icon" :class="styles.button()">
-            <Check v-if="copied" />
-            <Copy v-else />
+            <Check aria-hidden="true" v-if="copied" />
+            <Copy aria-hidden="true" v-else />
         </div>
     </button>
 </template>

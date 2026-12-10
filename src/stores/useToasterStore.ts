@@ -3,11 +3,6 @@ import { defineStore } from "pinia";
 export type TToastStatus = "success" | "failure";
 export type Size = "wide" | "hug";
 
-export const useToasterStore = defineStore("toaster-store", {
-  state: () => ({}),
-  actions: {},
-});
-
 interface IToast {
   text: string;
   status: TToastStatus;

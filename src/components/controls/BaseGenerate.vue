@@ -31,7 +31,7 @@ const styles = computed(() => generateStyles({ size: props.size }))
             class="absolute pointer-events-none top-1/2 left-1/2 -translate-1/2 size-[calc(100%+0.5rem)] rounded-full ring-2 ring-inset ring-transparent group-hover:ring-text transition-shadow duration-220 ease-in-out" />
         <div
             class="absolute pointer-events-none top-1/2 left-1/2 -translate-1/2 size-[calc(100%+0.625rem)] rounded-full ring-3 ring-inset ring-transparent group-focus-visible:ring-focus" />
-        <Generate />
+        <Generate aria-hidden="true" />
         <span class="flex gap-1.5 preset-7 font-bold items-center">
             Generate
             <span v-if="size === 'large'" class="opacity-80 ring-2 ring-inset px-1 rounded-lg">Space</span>
