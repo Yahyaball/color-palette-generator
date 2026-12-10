@@ -40,8 +40,6 @@ Users should be able to:
 
 ### Screenshots
 
-> Add your captures to a `screenshots/` folder to render these.
-
 | Device           | Viewport | Screenshot                                                |
 | ---------------- | -------- | --------------------------------------------------------- |
 | Mobile           | 375px    | ![Mobile screenshot](./screenshots/mobile.png)            |
