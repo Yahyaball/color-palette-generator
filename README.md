@@ -1,201 +1,194 @@
-# Frontend Mentor - Color palette generator
+# Frontend Mentor - Color palette generator solution
 
-![Design preview for the Color palette generator coding challenge](./preview.jpg)
+![Vue](https://img.shields.io/badge/Vue-%234FC08D.svg?style=for-the-badge&logo=vue.js&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-%2306B6D4.svg?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-%23646CFF.svg?style=for-the-badge&logo=vite&logoColor=white)
+![Pinia](https://img.shields.io/badge/Pinia-%23FFD859.svg?style=for-the-badge&logo=pinia&logoColor=black)
+![Frontend Mentor](https://img.shields.io/badge/Frontend_Mentor-%233F54A3.svg?style=for-the-badge&logo=frontendmentor&logoColor=white)
 
-## Welcome! 👋
+This is a solution to the [Color palette generator challenge on Frontend Mentor](https://www.frontendmentor.io/challenges/color-palette-generator). Frontend Mentor challenges help you improve your coding skills by building realistic projects.
 
-Thanks for purchasing this premium Frontend Mentor coding challenge.
+## Table of contents
 
-[Frontend Mentor](https://www.frontendmentor.io) challenges help you improve your coding skills by building realistic projects. These premium challenges are perfect portfolio pieces, so please feel free to use what you create in your portfolio to show others.
+- [Overview](#overview)
+  - [The challenge](#the-challenge)
+  - [Screenshots](#screenshots)
+  - [Links](#links)
+- [My process](#my-process)
+  - [Built with](#built-with)
+  - [What I learned](#what-i-learned)
+  - [Continued development](#continued-development)
+  - [Useful resources](#useful-resources)
+  - [AI Collaboration](#ai-collaboration)
+- [Author](#author)
 
-**To do this challenge, you need a basic understanding of HTML, CSS, and JavaScript.**
+## Overview
 
-## The challenge
+### The challenge
 
-Your challenge is to build paintbox, a color palette generator, and get it looking as close to the design as possible.
+Users should be able to:
 
-paintbox makes a five-color palette in one of five palette types, lets you lock the colors you like and generate the rest, and copies any hex code with one click. A Preview tab shows the palette on a sample web page, so you can see whether the colors work together.
-
-The interesting part is that you never know which colors you'll get. Every palette is different, and some are pale, dark, or clashing, so the interface has to stay readable on all of them. You can use any tools you like, so if there's something you've been wanting to practice, give it a go.
-
-Your users should be able to:
-
-### Generating colors
-
-- Generate a new palette with the Generate button or the space bar
-- Lock any color so the next palette keeps it
-- See the first locked color steer the next palette, which is built around its hue
-- See a message instead of new colors when all five colors are locked
+- Generate a new palette, lock colors they like, and keep the locked ones
 - Pick a palette type: Random, Monochrome, Analogous, Complementary, or Triadic
-- Undo and redo palettes with the buttons or Cmd/Ctrl+Z and Shift+Cmd/Ctrl+Z
+- Undo and redo palettes, with buttons and keyboard shortcuts
+- Copy a single hex code, or the whole palette as CSS variables, hex codes, or a link
+- Keep the palette type and colors in the URL so a refresh or shared link restores them
+- Switch between the Palette and Preview tabs, including a dark sample page
+- Read every label and hex code clearly, whatever color sits behind it
+- Use the whole app with a keyboard and get screen-reader announcements
 
-### Copying and sharing colors
+### Screenshots
 
-- Copy a color's hex code by clicking it, and see a message saying what was copied
-- See an error message, and no tick, if the copy fails
-- Copy the whole palette as CSS variables, as hex codes, or as a link
-- Keep the palette type and colors in the URL, so a refresh or a shared link opens the same palette
+> Add your captures to a `screenshots/` folder to render these.
 
-### Preview
+| Device           | Viewport | Screenshot                                                |
+| ---------------- | -------- | --------------------------------------------------------- |
+| Mobile           | 375px    | ![Mobile screenshot](./screenshots/mobile.png)            |
+| Tablet           | 768px    | ![Tablet screenshot](./screenshots/tablet.png)            |
+| Desktop          | 1440px   | ![Desktop screenshot](./screenshots/desktop.png)          |
+| Mobile landscape | 667px    | ![Desktop screenshot](./screenshots/mobile-landscape.png) |
 
-- Switch between the Palette and Preview tabs
-- See the palette on a sample web page, with each color given a job: page, cards, buttons, footer, or text
-- Keep generating, locking, and copying while in Preview
-- Switch the sample page to a dark version with the Dark preview button
+### Links
 
-### UI & accessibility
+- Solution URL: [Add solution URL here](https://your-solution-url.com)
+- Live Site URL: [Add live site URL here](https://your-live-site-url.com)
 
-- Read every hex code and label clearly, whatever color sits behind it
-- View the optimal layout for the interface depending on their device's screen size
-- See hover and focus states for all interactive elements on the page
-- Use the whole app with only a keyboard
-- Hear new colors, copies, and palette type changes announced on their screen reader
+## My process
 
-## How the app behaves
+### Built with
 
-The designs show every state, and the interaction spec in your design download shows how the app moves between them: what triggers each change, how long it takes, and what keyboard and screen reader users get. A few rules change what you build, so they're here too:
+- Semantic HTML5 markup
+- CSS custom properties via Tailwind CSS 4 `@theme` and `@utility`
+- Flexbox and CSS Grid
+- Mobile-first workflow
+- [Vue 3](https://vuejs.org/) - Composition API (`<script setup>`, `ref`, `computed`, `watch`, `nextTick`)
+- [TypeScript](https://www.typescriptlang.org/) - type safety (`vue-tsc` in the build)
+- [Vite 8](https://vite.dev/) - build tool
+- [Tailwind CSS 4](https://tailwindcss.com/) - styling, dark mode, and typographic presets
+- [Pinia](https://pinia.vuejs.org/) - palette, history, and toast state
+- [VueUse](https://vueuse.org/) - `useMediaQuery`, `useUrlSearchParams`
+- [tailwind-variants](https://tailwind-variants.org/) - component style variants
+- [vite-svg-loader](https://github.com/jpkleemans/vite-svg-loader) - SVGs as Vue components (`?component`)
+- [accessible-colors](https://www.npmjs.com/package/accessible-colors) - WCAG contrast checks
+- [color-convert](https://www.npmjs.com/package/color-convert) - color space conversions
 
-- A locked color never changes, fades, or moves when new colors arrive.
-- With all five colors locked, Generate changes nothing and shows the message "All five colours are locked. Unlock one to get new colours."
-- Picking a palette type keeps the colors on screen. The next Generate uses the new type.
-- If the clipboard refuses a copy, show "Couldn't copy #87294D. Try again." and no tick.
-- Text and controls on a color switch between white and the design's dark ink, `#1B1F24`, whichever has more contrast against that color. The hex codes are set large on purpose: no pair of inks reaches 4.5:1 on every color the generator can make, but large text only needs 3:1, which every color clears.
+### What I learned
 
-### Preview jobs
+#### 1. The native Popover API plus CSS anchor positioning is enough
 
-- The colors take their jobs by brightness, not by position. The lightest is the page and the darkest is the text. Of the three in between, the lightest is the cards, the most colorful is the buttons, and the last is the footer.
-- To find the most colorful, take each color's highest red, green, or blue value and subtract its lowest. The bigger the difference, the more colorful the color.
-- Text on each fill uses the page or the text color, whichever contrasts more. If neither reaches 4.5:1, use black or white.
-- Dark preview reverses the jobs, so the darkest color becomes the page and the lightest becomes the text.
+No dialog library was needed. `popovertarget`, `popovertargetaction="hide"`, and:
 
-## Making new colors
+```css
+[anchor-name:--menu-trigger]
+[position-anchor:--menu-trigger]
+bottom-[calc(anchor(top)+0.5rem)]
+```
 
-Each palette starts from one hue: a position on the color wheel from 0 to 360, where 0 is red, 120 is green, and 240 is blue. The palette type decides the five hues, and a lightness band decides how light and how strong each color is.
+give a menu that sits above a footer trigger and dismisses on Escape without any positioning JavaScript.
 
-### Hues
+#### 2. Screen readers need a popover focus choreography
 
-The starting hue is the first locked color's hue. If nothing is locked, pick one at random. Here's what each palette type does with it:
+Native light-dismiss only responds to **trusted** pointer events, so a screen reader (TalkBack) that synthesizes `ACTION_CLICK` cannot tap outside to close. The fix was the [APG menu-button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/): focus the selected option when the menu opens, so hiding the popover returns focus to the trigger with a real focus event.
 
-- **Random:** any five hues, spread out so no two hues are close. Locks don't steer Random.
-- **Monochrome:** all five use the starting hue.
-- **Analogous:** neighbors on the wheel, 20 apart.
-- **Complementary:** three on the starting hue and two on its opposite, 180 away.
-- **Triadic:** three hues spaced evenly around the wheel, 120 apart, with two of them used twice.
+```vue
+<div popover aria-label="Palette type">
+  <PaletteButton
+    v-for="mode in PALETTE_MODES"
+    :key="mode.id"
+    :mode-id="mode.id"
+    :selected="mode.id === selected"
+    :autofocus="mode.id === selected"
+  />
+</div>
+```
 
-A locked color keeps its place in the pattern, and the others are worked out around it.
+Naming the popover matters too: Chrome exposes `<div popover>` as an unnamed `group`, which is announced as "unlabelled" unless you give it an `aria-label`.
 
-### Lightness
+#### 3. One luminance function powers ink and the Preview jobs
 
-The five colors run from lightest to darkest, left to right (top to bottom on phones). Each one picks a random lightness and saturation inside its band:
+WCAG relative luminance decides both which ink is readable on a swatch and which color gets which job on the sample page. Brightness picks page (lightest) and text (darkest); "colorfulness" is `max(R,G,B) − min(R,G,B)`, and the most colorful middle color becomes the buttons. When neither page nor text ink reaches 4.5:1, the fallback is pure black or white.
 
-| Color | Lightness | Saturation |
-|---|---|---|
-| 1 (lightest) | 85–91% | 22–50% |
-| 2 | 68–76% | 34–70% |
-| 3 | 46–54% | 42–72% |
-| 4 | 32–40% | 42–80% |
-| 5 (darkest) | 17–25% | 30–66% |
+```ts
+const lin = (c: number) =>
+  c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+export const luminance = (hex: string) =>
+  0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+```
 
-Every palette has a very light color and a very dark one, which gives you a background and a text color to start from. A locked color keeps the band closest to its lightness, and the unlocked colors share the rest.
+#### 4. Tailwind 4's `@theme` replaced a config file
 
-### Neighbors that look the same
+Colors, fonts, spacing, shadows, and web-only color functions live in CSS:
 
-Sometimes two colors side by side come out almost identical. When that happens, throw the palette away and make another one. Deciding what counts as "almost identical" is up to you, and the contrast ratio between neighbors is a good place to start.
+```css
+@theme {
+  --color-focus: var(--color-violet-600);
+  --color-on-swatch-edge: alpha(from var(--color-neutral-900) / 14%);
+}
+```
 
-## Test palette
+Dark mode is a `prefers-color-scheme` block that reassigns the same custom properties, so components never branch on theme.
 
-Check every screen against this palette. Its neighbors are close in brightness, so it shows whether your swatches stay easy to tell apart: `#E2D6E6`, `#77DC4C`, `#601527`, `#986934`, `#84B0DB`.
+#### 5. Focus after a render needs `nextTick`
 
-## Data
+Focusing the menu trigger inside the popover `toggle` handler only works once Vue has flushed the state change:
 
-`data.json` holds the first palette the app opens on, plus the five palette types with their names and descriptions. The rest is logic for you to write. You can import the file straight into your JavaScript (`import data from './data.json' with { type: 'json' }`) or fetch it, which needs a local server.
+```ts
+const handleTypeToggle = async (e: ToggleEvent) => {
+  isTypeMenuOpen.value = e.newState === "open";
+  await nextTick();
+  if (!isTypeMenuOpen.value) paletteButtonRef.value?.focus();
+};
+```
 
-## Ideas to test yourself
+#### 6. Decorative SVGs must be hidden twice
 
-- Expand each color into a 50 to 950 scale of tints and shades, and export it as CSS custom properties or a Tailwind `@theme` block
-- Add a one-click fix for any text pair that fails contrast, nudging the color's lightness until it passes WCAG AA
-- Add an app dashboard to the Preview tab beside the landing page, with a sidebar, stat cards, and a table, to test the palette in denser UI
-- Pull a palette from a photo the user uploads, by sampling its pixels on a canvas and grouping similar colors
-- Generate a DESIGN.md file from the palette that a coding agent can follow, with each color's role, the text pairs that pass contrast, and the light and dark mappings. If you've built the tint and shade scales, include those too
-- Let users sign up and save their favorite palettes to their account, so they can come back to them on any device
+Icon buttons pass their label through text, but screen readers still hit-test the raw `<svg>` inside and announce "image". Every decorative icon needs `aria-hidden="true"` at the SVG _and_ the illustration slots, not just on the parent button.
 
-### Want some support on the challenge?
+### Continued development
 
-[Join our community](https://www.frontendmentor.io/community) and ask questions in the **#help** channel.
+- **GitHub Pages deploy** — a `base` path in Vite plus a GitHub Actions workflow is the remaining step
+- **Automated accessibility checks** — run `axe` in CI so ARIA and contrast regressions are caught without a manual TalkBack pass
+- **Persist preferences** — store theme, palette type, and the last palette in `localStorage`
+- **Richer Preview** — add a dashboard section (sidebar, stat cards, table) to test palettes in denser UI
+- **Tint and shade scales** — expand each color to a 50–950 scale and export it as custom properties or a Tailwind `@theme` block
 
-## Where to find everything
+### Useful resources
 
-Your task is to build out the project to the Figma design file provided. You can download the design file on the platform. **Please be sure not to share it with anyone else.** The design download also includes an interaction spec and short videos showing each interaction playing. There are a couple of `.gitignore` files in this starter to keep the design files out of your repo, so please leave them in place.
+- [Vue 3 docs: Composition API](https://vuejs.org/guide/extras/composition-api-faq.html) - Why `<script setup>` is the default.
+- [Pinia](https://pinia.vuejs.org/) - Store setup and composition-style stores.
+- [VueUse](https://vueuse.org/) - `useMediaQuery` and `useUrlSearchParams` removed a lot of boilerplate.
+- [Tailwind CSS 4: `@theme`](https://tailwindcss.com/docs/theme) - Custom tokens without a config file.
+- [MDN: Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API) - `popover`, `popovertarget`, and light dismiss.
+- [MDN: CSS anchor positioning](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_anchor_positioning) - `anchor-name` and `position-anchor`.
+- [WAI-ARIA APG: Menu Button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/) - Focus-in-on-open, focus-return-on-close.
+- [W3C: Contrast ratio and relative luminance](https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html) - The math behind the ink choice.
+- [web.dev: Learn Accessibility](https://web.dev/learn/accessibility/introduction) - A structured starting point beyond this project.
 
-All the required assets for this project are in the `/assets` folder. The icons, logo, and sample-page landscapes are already exported and optimized as SVGs. The logo's dots, the Fellside mark, and the landscapes take their colors from CSS custom properties, so put their SVG code inline when you want them to follow the palette. The starter `index.html` lists the property names. We also include variable and static font files for Funnel Sans and Funnel Display. You can either link to Google Fonts or use the local font files to host the fonts yourself.
+### AI Collaboration
 
-The design system in the design file has all the details on the colors, fonts, spacing, and styles used in this project. Our fonts always come from [Google Fonts](https://fonts.google.com/).
+**Tool:** [opencode](https://opencode.ai) (DeepSeek V4 Flash Free) as a paired mentor.
 
-The starter `index.html` already contains the static written content from the design, with comments marking where the dynamic content goes. Building the HTML structure around it is part of the challenge.
+**How I used it:**
 
-## Using AI coding assistants
+- **Concept coaching** — native popover vs. a dialog library, when Focus follows a `toggle` event, and how WCAG luminance maps to readable ink.
+- **Debugging loops** — "TalkBack lands on the Generate button after picking a palette" → traced to a missing focus transfer and an unnamed popover `group`, fixed with the menu-button pattern.
+- **Audits** — a full pass for bugs, accessibility, and file structure, including screen-reader focus restoration and decorative-icon labelling.
+- **Verification** — each checkpoint re-ran the dev server and inspected the accessibility tree with the Chrome DevTools Protocol before moving on.
 
-We've included two files to help you if you're using AI coding assistants (like Claude, GitHub Copilot, Cursor, etc.) while working on this challenge:
+**What worked:**
 
-- `AGENTS.md` - Contains detailed instructions for AI assistants on how to help you with this challenge. It's tailored to this challenge's difficulty level, so the AI will provide guidance appropriate to your learning stage, offering more support for beginner challenges and encouraging more independence on advanced ones.
-- `CLAUDE.md` - A pointer file that directs Claude-based tools to the AGENTS.md instructions.
+- **Hypothesis, then reproduce.** Inspecting the AX tree and input focus after each action beat guessing at ARIA fixes.
+- **One instruction → one checkpoint.** Every change was small enough to verify before the next.
+- **Learner does the typing.** Hints first, code written by me — the code I wrote is the code I can explain.
 
-**How to use them:** You don't need to do anything! These files are automatically detected by most AI coding tools. The AI will read them and adjust its behavior to be a better learning partner, guiding you toward solutions rather than just giving you the answers.
+**What didn't:**
 
-**Note:** These files are designed to help you *learn*, not to do the work for you. The AI is instructed to ask questions, give hints, and explain concepts rather than writing complete solutions.
+- Chasing screen-reader behavior by guessing — TalkBack announces accessibility focus, not DOM focus, and only a real device pass settled it.
+- Assuming native light-dismiss works everywhere — it needs trusted pointer events, which assistive tech can't always produce.
 
-## Building your project
+**Rule of thumb I'd keep:** treat AI output as a _hypothesis_. TypeScript, a production build, the accessibility tree, and a real device are the judges.
 
-Feel free to use any workflow that you feel comfortable with. Below is a suggested process, but do not feel like you need to follow these steps:
+## Author
 
-1. Separate the `starter-code` from the rest of this project and rename it to something meaningful for you. Initialize the codebase as a public repository on [GitHub](https://github.com/). Creating a repo will make it easier to share your code with the community if you need help. If you're not sure how to do this, [have a read-through of this Try Git resource](https://try.github.io/). **⚠️ IMPORTANT ⚠️: There are already a couple of `.gitignore` files in this project. Please do not remove them or change the content of the files. If you create a brand new project, please use the `.gitignore` files provided in your new codebase. This is to avoid the accidental upload of the design files to GitHub. With these premium challenges, please be sure not to share the design files in your GitHub repo. Thanks!**
-2. Configure your repository to publish your code to a web address. This will also be useful if you need some help during a challenge as you can share the URL for your project with your repo URL. There are a number of ways to do this, and we provide some recommendations below.
-3. Look through the designs to start planning out how you'll tackle the project. This step is crucial to help you think ahead for CSS classes to create reusable styles.
-4. Before adding any styles, structure your content with HTML. Writing your HTML first can help focus your attention on creating well-structured content.
-5. Write out the base styles for your project, including general content styles, such as `font-family` and `font-size`.
-6. Start adding styles to the top of the page and work down. Only move on to the next section once you're happy you've completed the area you're working on.
-
-## Deploying your project
-
-As mentioned above, there are many ways to host your project for free. Our recommended hosts are:
-
-- [GitHub Pages](https://pages.github.com/)
-- [Vercel](https://vercel.com/)
-- [Netlify](https://www.netlify.com/)
-
-You can host your site using one of these solutions or any of our other trusted providers. [Read more about our recommended and trusted hosts](https://www.frontendmentor.io/guides/hosting-your-solution).
-
-## Create a custom `README.md`
-
-We strongly recommend overwriting this `README.md` with a custom one. We've provided a template inside the [`README-template.md`](./README-template.md) file in this starter code.
-
-The template provides a guide for what to add. A custom `README` will help you explain your project and reflect on your learnings. Please feel free to edit our template as much as you like.
-
-Once you've added your information to the template, delete this file and rename the `README-template.md` file to `README.md`. That will make it show up as your repository's README file.
-
-## Submitting your solution
-
-Submit your solution on the platform for the rest of the community to see. Follow our ["Complete guide to submitting solutions"](https://www.frontendmentor.io/guides/how-to-submit-solutions) for tips on how to do this.
-
-Remember, if you're looking for feedback on your solution, be sure to ask questions when submitting it. The more specific and detailed you are with your questions, the higher the chance you'll get valuable feedback from the community.
-
-**⚠️ IMPORTANT ⚠️: With these premium challenges, please be sure not to upload the design files to GitHub when you're submitting to the platform and sharing it around. If you've created a brand new project, the easiest way to do that is to copy across the `.gitignore` provided in this starter project.**
-
-## Sharing your solution
-
-There are multiple places you can share your solution:
-
-1. Share your solution page in the **#finished-projects** channel of our [community](https://www.frontendmentor.io/community).
-2. Share on [X (formerly Twitter)](https://x.com/frontendmentor) and mention **@frontendmentor**, including the repo and live URLs in your post. We'd love to take a look at what you've built and help share it around.
-3. Share your solution on [LinkedIn](https://www.linkedin.com/company/frontend-mentor/).
-4. Blog about your experience building your project. Writing about your workflow, technical choices, and talking through your code is a brilliant way to reinforce what you've learned. Great platforms to write on are [dev.to](https://dev.to/), [Hashnode](https://hashnode.com/), and [CodeNewbie](https://community.codenewbie.org/).
-
-We provide templates to help you share your solution once you've submitted it on the platform. Please do edit them and include specific questions when you're looking for feedback.
-
-The more specific you are with your questions the more likely it is that another member of the community will give you feedback.
-
-## Got feedback for us?
-
-We love receiving feedback! We're always looking to improve our challenges and our platform. So if you have anything you'd like to mention, please email hi[at]frontendmentor[dot]io.
-
-**Have fun building!** 🚀
+- Frontend Mentor - [@Yahyaball](https://www.frontendmentor.io/profile/Yahyaball)
